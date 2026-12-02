@@ -62,6 +62,7 @@ module = [
   "pytest.*",
   "setuptools.*",
   "contextily.*",
+  "packaging.*",
 ]
 ignore_missing_imports = true
 
