@@ -1,9 +1,11 @@
 from datetime import datetime
+from io import BytesIO
+from pathlib import Path
 
 import pytest
 from lxml.etree import XMLSyntaxError
 
-from pygef import read_cpt
+from pygef import read_bore, read_cpt
 from pygef.common import Location, VerticalDatumClass
 from pygef.cpt import CPTData
 
@@ -185,3 +187,20 @@ def test_gef_to_cpt_data(_type, cpt_gef_1, cpt_gef_1_bytes, cpt_gef_1_string) ->
             "ZID": [["31000", "-0.09", "0.05"]],
         },
     }
+
+
+@pytest.mark.parametrize("_type", ["string", "path", "byte"])
+@pytest.mark.parametrize(
+    "fixture, reader", [("cpt_xml", read_cpt), ("bore_xml_v2", read_bore)]
+)
+def test_xml_input_types(_type, fixture, reader, request) -> None:
+    path = request.getfixturevalue(fixture)
+    _format = {
+        "string": Path(path).read_text(encoding="utf-8"),
+        "path": path,
+        "byte": BytesIO(Path(path).read_bytes()),
+    }
+
+    result, expected = reader(_format[_type]), reader(path)
+    assert result.attributes() == expected.attributes()
+    assert result.data.equals(expected.data)
