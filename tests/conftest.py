@@ -28,14 +28,15 @@ def cpt_gef_1() -> str:
 
 @fixture()
 def cpt_gef_1_bytes(cpt_gef_1) -> BytesIO:
-    with open(cpt_gef_1, encoding="utf-8", errors="ignore") as f:
-        data = BytesIO(f.read().encode("utf-8"))
+    with open(cpt_gef_1, "rb") as f:
+        data = BytesIO(f.read())
     return data
 
 
 @fixture()
 def cpt_gef_1_string(cpt_gef_1) -> str:
-    with open(cpt_gef_1, encoding="utf-8", errors="ignore") as f:
+    # cpt.gef is cp1252 encoded (coëfficiënt)
+    with open(cpt_gef_1, encoding="cp1252") as f:
         string = f.read()
     return string
 

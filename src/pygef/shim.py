@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import codecs
 import io
 import os
 from pathlib import Path
@@ -10,6 +11,7 @@ from pygef.broxml.parse_bore import read_bore as read_bore_xml
 from pygef.broxml.parse_cpt import read_cpt as read_cpt_xml
 from pygef.common import Location, VerticalDatumClass, convert_coordinate_system_to_gml
 from pygef.cpt import CPTData
+from pygef.gef.gef import decode_gef
 from pygef.gef.parse_bore import _GefBore
 from pygef.gef.parse_cpt import _GefCpt
 
@@ -21,17 +23,19 @@ def is_gef_file(file: io.BytesIO | Path | str) -> bool:
     gef files start with '#GEFID' so we check the content
     of the file
     """
+    head_len = len(codecs.BOM_UTF8) + len(GEF_ID)
     if isinstance(file, io.BytesIO):
         pos = file.tell()
-        is_gef = file.read(6).decode().startswith(GEF_ID)
+        head = file.read(head_len)
         file.seek(pos)
-        return is_gef
-    if os.path.exists(file):
-        with open(file, errors="ignore") as f:
-            return f.read(6).startswith(GEF_ID)
-    if isinstance(file, str):
-        return file[:6].startswith(GEF_ID)
-    raise FileNotFoundError("Could not find the GEF file.")
+    elif os.path.exists(file):
+        with open(file, "rb") as f:
+            head = f.read(head_len)
+    elif isinstance(file, str):
+        return file.startswith(GEF_ID)
+    else:
+        raise FileNotFoundError("Could not find the GEF file.")
+    return head.removeprefix(codecs.BOM_UTF8).startswith(GEF_ID.encode())
 
 
 def read_bore(
@@ -51,7 +55,7 @@ def read_bore(
         if index > 0:
             raise ValueError("an index > 0 not supported for GEF files")
         if isinstance(file, io.BytesIO):
-            return gef_bore_to_bore_data(_GefBore(string=file.read().decode()))
+            return gef_bore_to_bore_data(_GefBore(string=decode_gef(file.read())))
         if os.path.exists(file):
             return gef_bore_to_bore_data(_GefBore(path=file))
         else:
@@ -78,14 +82,13 @@ def read_cpt(
     :param remove_pre_excavated_rows: default True. How to handle pre-excavated row values.
         If true, drop rows above pre-excavated depth; else retain.
     """
-
     if engine == "gef" or is_gef_file(file) and engine == "auto":
         if index > 0:
             raise ValueError("an index > 0 not supported for GEF files")
         if isinstance(file, io.BytesIO):
             return gef_cpt_to_cpt_data(
                 _GefCpt(
-                    string=file.read().decode(),
+                    string=decode_gef(file.read()),
                     replace_column_voids=replace_column_voids,
                     remove_pre_excavated_rows=remove_pre_excavated_rows,
                 )
