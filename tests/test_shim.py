@@ -8,6 +8,7 @@ from lxml.etree import XMLSyntaxError
 from pygef import read_bore, read_cpt
 from pygef.common import Location, VerticalDatumClass
 from pygef.cpt import CPTData
+from pygef.shim import _raise_if_missing_path, is_gef_file
 
 
 def test_engine(cpt_gef_1) -> None:
@@ -231,3 +232,30 @@ def test_gef_encoding(_type, encoding, cpt_gef_1, tmp_path) -> None:
         result.raw_headers["MEASUREMENTVAR"]
     )
     assert result.data.equals(expected.data)
+
+
+@pytest.mark.parametrize("reader", [read_cpt, read_bore])
+@pytest.mark.parametrize("engine", ["auto", "gef", "xml"])
+@pytest.mark.parametrize("path", ["does/not/exist", Path("does/not/exist")])
+def test_missing_file(reader, engine, path) -> None:
+    with pytest.raises(FileNotFoundError, match="Could not find the file"):
+        reader(path, engine=engine)
+
+
+@pytest.mark.parametrize(
+    "content",
+    [
+        "<a/>",
+        " \ufeff<a/>",
+        "#GEFID= 1, 1, 0\n#EOH=\n",
+        "#GEFID= 1, 1, 0\r#EOH=\r",
+        "#GEFID= 1, 1, 0",
+    ],
+)
+def test_content_string_is_not_a_path(content) -> None:
+    _raise_if_missing_path(content)
+
+
+def test_is_gef_file_missing_path() -> None:
+    with pytest.raises(FileNotFoundError, match="Could not find the file"):
+        is_gef_file(Path("does/not/exist"))

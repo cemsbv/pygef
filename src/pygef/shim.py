@@ -23,6 +23,7 @@ def is_gef_file(file: io.BytesIO | Path | str) -> bool:
     gef files start with '#GEFID' so we check the content
     of the file
     """
+    _raise_if_missing_path(file)
     head_len = len(codecs.BOM_UTF8) + len(GEF_ID)
     if isinstance(file, io.BytesIO):
         pos = file.tell()
@@ -31,11 +32,27 @@ def is_gef_file(file: io.BytesIO | Path | str) -> bool:
     elif os.path.exists(file):
         with open(file, "rb") as f:
             head = f.read(head_len)
-    elif isinstance(file, str):
-        return file.startswith(GEF_ID)
     else:
-        raise FileNotFoundError("Could not find the GEF file.")
+        return str(file).startswith(GEF_ID)
     return head.removeprefix(codecs.BOM_UTF8).startswith(GEF_ID.encode())
+
+
+def _raise_if_missing_path(file: io.BytesIO | Path | str) -> None:
+    """
+    Raise FileNotFoundError for a path that does not exist.
+
+    A str is taken as file content, not a path, when it spans multiple lines
+    or (after leading whitespace / BOM) starts like XML ('<') or GEF ('#GEFID').
+    """
+    if isinstance(file, io.BytesIO) or os.path.exists(file):
+        return
+    if isinstance(file, str) and (
+        "\n" in file
+        or "\r" in file
+        or file.lstrip("\ufeff \t").startswith(("<", GEF_ID))
+    ):
+        return
+    raise FileNotFoundError(f"Could not find the file: {str(file)!r}")
 
 
 def read_bore(
@@ -50,7 +67,9 @@ def read_bore(
     :param index: only valid for xml files
     :param engine: default is "auto". parsing engine.
         Please note that auto engine checks if the files starts with `#GEFID`.
+    :raises FileNotFoundError: if file is a path that does not exist
     """
+    _raise_if_missing_path(file)
     if engine == "gef" or is_gef_file(file) and engine == "auto":
         if index > 0:
             raise ValueError("an index > 0 not supported for GEF files")
@@ -73,7 +92,7 @@ def read_cpt(
     """
     Parse the cpt file. Can either be BytesIO, Path or str
 
-    :param file: bore file
+    :param file: cpt file
     :param index: only valid for xml files
     :param engine: default is "auto". parsing engine.
         Please note that auto engine checks if the files starts with `#GEFID`.
@@ -81,7 +100,9 @@ def read_cpt(
         If true, replace void values with nulls or interpolate; else retain value.
     :param remove_pre_excavated_rows: default True. How to handle pre-excavated row values.
         If true, drop rows above pre-excavated depth; else retain.
+    :raises FileNotFoundError: if file is a path that does not exist
     """
+    _raise_if_missing_path(file)
     if engine == "gef" or is_gef_file(file) and engine == "auto":
         if index > 0:
             raise ValueError("an index > 0 not supported for GEF files")
