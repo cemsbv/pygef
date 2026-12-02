@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from enum import Enum
-from typing import List, overload
+from typing import Any, List, Sequence, Tuple, overload
 
 import polars as pl
 from numpy.typing import NDArray
@@ -119,3 +119,27 @@ def depth_to_offset(
     if offset is None or depth is None:
         return None
     return offset - depth
+
+
+def read_csv_columns(
+    source: bytes, columns: Sequence[Tuple[int, str]], **kwargs: Any
+) -> pl.DataFrame:
+    """
+    Read selected columns from headerless CSV data and name them.
+
+    Behaves identically on polars 1 and 2, whose `read_csv` differs in:
+
+    - `new_columns`: applied before or after selection; we rename after selection.
+    - `columns` order: polars 1 ignores it, polars 2 follows it; we sort by index.
+    - positional `schema_overrides`: applied before or after selection; callers
+      that need fixed dtypes read as String (`infer_schema_length=0`) and cast.
+
+    :param source: CSV data without header
+    :param columns: (column index, column name) pairs to select, in any order
+    :param kwargs: passed on to `polars.read_csv`
+    :return: DataFrame with the selected columns in ascending index order
+    """
+    indices, names = zip(*sorted(columns)) if columns else ((), ())
+    df = pl.read_csv(source, columns=list(indices), has_header=False, **kwargs)
+    df.columns = list(names)
+    return df

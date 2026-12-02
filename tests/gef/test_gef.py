@@ -549,6 +549,16 @@ def test_parse_add_info():
     assert v == "1) keileem Formatie van Drente "
 
 
+def _parse_onto_empty_rows(parse, data_s) -> pl.DataFrame:
+    """Run a `_GefBore` column parser on a frame with only the row count of `data_s`.
+
+    polars 2 cannot add columns to a frame without rows, so start from a
+    placeholder column and drop it afterwards.
+    """
+    placeholder = pl.DataFrame({"_placeholder": [None] * len(data_s)})
+    return parse(placeholder, data_s).drop("_placeholder")
+
+
 def test_parse_add_info_as_string():
     df = pl.DataFrame(
         {
@@ -565,14 +575,14 @@ def test_parse_add_info_as_string():
         ["'Kz2'", "'KEL DR'", "''"],
     ]
 
-    df_parsed = _GefBore.parse_add_info_as_string(pl.DataFrame({}), data_s)
+    df_parsed = _parse_onto_empty_rows(_GefBore.parse_add_info_as_string, data_s)
     assert df_parsed.equals(df, null_equal=True)
 
 
 def test_parse_data_soil_code():
     df = pl.DataFrame({"geotechnicalSoilCode": ["Kz", "Kz1", "Kz2"]})
     data_s = [["'Kz'", "''"], ["'Kz1'", "''"], ["'Kz2'", "''"]]
-    df_parsed = _GefBore.parse_data_soil_code(pl.DataFrame({}), data_s)
+    df_parsed = _parse_onto_empty_rows(_GefBore.parse_data_soil_code, data_s)
     assert df_parsed.equals(df, null_equal=True)
 
 

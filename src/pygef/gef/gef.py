@@ -9,6 +9,7 @@ import polars as pl
 from gef_file_to_map import gef_to_map
 
 from pygef import exceptions
+from pygef.common import read_csv_columns
 from pygef.gef import utils
 
 logger = logging.getLogger(__name__)
@@ -150,12 +151,10 @@ class _Gef:
             if (stripped := re.sub(f"{regex}$", "", re.sub(f"^{regex}", "", line)))
         )
 
-        return pl.read_csv(
+        return read_csv_columns(
             new_data.encode(),
+            list(enumerate(column_names)),
             separator=col_separator,
-            new_columns=column_names,
-            has_header=False,
-            columns=list(range(0, len(column_names))),
         )
 
 
