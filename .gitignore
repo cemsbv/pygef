@@ -8,6 +8,7 @@ build/
 dev/
 *html
 .coverage
+coverage.xml
 target/
 Cargo.lock
 public/
