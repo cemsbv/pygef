@@ -228,17 +228,14 @@ uv run coverage run -m pytest
 ```
 
 This runs against the polars version locked in `uv.lock` (2.x). pygef also supports
-polars 1.x; `uv.lock` also locks the lowest supported (1.0.0) and latest 1.x release
-in the dependency groups `polars-min` and `polars1`; CI tests all three. Test against
-them with:
+polars 1.x; `uv.lock` also locks the latest 1.x release in the dependency group
+`polars1`; CI tests both. Test against it with:
 
 ```bash
-uv run --extra test --extra map --extra plot --group polars-min coverage run -m pytest
 uv run --extra test --extra map --extra plot --group polars1 coverage run -m pytest
 ```
 
-`tests/test_pyproject.py` checks that `polars-min` pins the lower bound of the `polars`
-dependency. Results are equal on polars 1 and 2, except that computed floats (e.g.
+Results are equal on polars 1 and 2, except that computed floats (e.g.
 `depthOffset`) may differ in the last bit due to polars' numeric kernels.
 
 ## Dependencies

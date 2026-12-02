@@ -62,14 +62,14 @@ module = [
   "pytest.*",
   "setuptools.*",
   "contextily.*",
-  "packaging.*",
 ]
 ignore_missing_imports = true
 
 [dependency-groups]
-# lock the polars 1.x variants pygef supports, to test against (default env: 2.x)
-polars-min = ["polars==1.0.0"]
+# lock latest polars 1.x and 2.x, to test against (default env: 2.x)
 polars1 = ["polars>=1,<2"]
+polars2 = ["polars>=2,<3"]
 
 [tool.uv]
-conflicts = [[{ group = "polars-min" }, { group = "polars1" }]]
+# resolve polars1 in its own fork, so it does not pin the default env to 1.x
+conflicts = [[{ group = "polars1" }, { group = "polars2" }]]

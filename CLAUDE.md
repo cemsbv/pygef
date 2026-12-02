@@ -22,7 +22,6 @@ Run tests:
 uv run coverage run -m pytest
 uv run pytest tests/gef/test_gef.py  # single test file
 uv run pytest -k "test_name"         # single test by name
-uv run --group polars-min pytest     # against polars 1.0.0 (lower bound)
 uv run --group polars1 pytest        # against latest polars 1.x (default env: 2.x)
 ```
 
@@ -79,4 +78,3 @@ src/pygef/
 - `tests/test_files/` — sample `.gef` files; XML fixtures in subdirectories
 - `tests/test_shim.py` — integration tests for the public API
 - `tests/test_common.py` — shared helpers (`read_csv_columns`)
-- `tests/test_pyproject.py` — `polars-min` group pins the `polars` lower bound

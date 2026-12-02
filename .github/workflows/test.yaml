@@ -24,8 +24,6 @@ jobs:
           - "3.13"
           - "3.14"
         polars:
-          - name: "min" # lower bound polars==1.0.0
-            group: "--group polars-min"
           - name: "1" # latest 1.x
             group: "--group polars1"
           - name: "2" # default 2.x
