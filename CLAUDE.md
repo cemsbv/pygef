@@ -14,22 +14,19 @@ It exposes two public functions: `read_cpt()` for cone penetration test data and
 
 Install for development:
 ```bash
-pip install -r requirements.txt
-pip install -e .[test,plot,map]
+uv sync --all-extras  # locked in uv.lock; update with `uv lock --upgrade`
 ```
 
 Run tests:
 ```bash
-coverage run -m pytest
-pytest tests/gef/test_gef.py  # single test file
-pytest -k "test_name"         # single test by name
+uv run coverage run -m pytest
+uv run pytest tests/gef/test_gef.py  # single test file
+uv run pytest -k "test_name"         # single test by name
 ```
 
-Format code:
-```bash
-black --config "pyproject.toml" .
-isort --settings-path "pyproject.toml" .
-```
+Format/lint: via super-linter (Docker); see "Format and lint" in README.md. Linters are not project dependencies. Results land in `super-linter.log` (repo root, gitignored); read it to fix reported errors.
+
+Commit messages: Conventional Commits (`@commitlint/config-conventional`, see `commitlint.config.js`), lowercase subject, e.g. `fix(gef): handle empty columns`.
 
 Type check:
 ```bash
