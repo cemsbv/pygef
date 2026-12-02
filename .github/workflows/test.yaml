@@ -24,11 +24,11 @@ jobs:
           - "3.13"
           - "3.14"
         polars:
-          - name: "min"  # lower bound polars==1.0.0
+          - name: "min" # lower bound polars==1.0.0
             group: "--group polars-min"
-          - name: "1"  # latest 1.x
+          - name: "1" # latest 1.x
             group: "--group polars1"
-          - name: "2"  # default 2.x
+          - name: "2" # default 2.x
             group: ""
     env:
       # pass to both `uv sync` and `uv run`; `uv run` otherwise re-syncs to polars 2.x
@@ -44,13 +44,16 @@ jobs:
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip uv
+          # shellcheck disable=SC2086 # UV_ARGS holds several flags; split on purpose
           uv sync --python "${{ matrix.python-version }}" $UV_ARGS
 
       - name: Test (polars ${{ matrix.polars.name }})
         # coverage lives in the uv venv, not on PATH, so the coveralls reporter
         # cannot convert `.coverage` itself; hand it a cobertura XML report
         run: |
+          # shellcheck disable=SC2086 # UV_ARGS holds several flags; split on purpose
           uv run $UV_ARGS coverage run -m pytest
+          # shellcheck disable=SC2086
           uv run $UV_ARGS coverage xml
 
       - name: Post coverage results
