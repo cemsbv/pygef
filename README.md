@@ -227,6 +227,17 @@ uv sync --extra test --extra map --extra plot
 uv run coverage run -m pytest
 ```
 
+This runs against the polars version locked in `uv.lock` (2.x). pygef also supports
+polars 1.x; `uv.lock` also locks the latest 1.x release in the dependency group
+`polars1`; CI tests both. Test against it with:
+
+```bash
+uv run --extra test --extra map --extra plot --group polars1 coverage run -m pytest
+```
+
+Results are equal on polars 1 and 2, except that computed floats (e.g.
+`depthOffset`) may differ in the last bit due to polars' numeric kernels.
+
 ## Dependencies
 
 Development dependencies are locked in `uv.lock` with [uv](https://docs.astral.sh/uv/).

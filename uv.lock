@@ -6,6 +6,10 @@ resolution-markers = [
     "python_full_version == '3.12.*'",
     "python_full_version < '3.12'",
 ]
+conflicts = [[
+    { package = "pygef", group = "polars1" },
+    { package = "pygef", group = "polars2" },
+]]
 
 [[package]]
 name = "affine"
@@ -51,9 +55,9 @@ name = "asteroid-sphinx-theme"
 version = "0.0.3"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "sphinx", version = "9.0.4", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
-    { name = "sphinx", version = "9.1.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version == '3.12.*'" },
-    { name = "sphinx", version = "9.2.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.13'" },
+    { name = "sphinx", version = "9.0.4", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12' or (extra == 'group-5-pygef-polars1' and extra == 'group-5-pygef-polars2')" },
+    { name = "sphinx", version = "9.1.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version == '3.12.*' or (extra == 'group-5-pygef-polars1' and extra == 'group-5-pygef-polars2')" },
+    { name = "sphinx", version = "9.2.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.13' or (extra == 'group-5-pygef-polars1' and extra == 'group-5-pygef-polars2')" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/93/fd/97620750e035d6035cdb844963befc4818fc801ea6e4a87dbc4f7e79cacb/asteroid_sphinx_theme-0.0.3.tar.gz", hash = "sha256:e780466db174cf2ec75cecd5321fc80e2820bc7563434a6a8351a61dcdd03d75", size = 4034, upload-time = "2020-08-23T15:17:01.915Z" }
 wheels = [
@@ -225,7 +229,7 @@ name = "click-plugins"
 version = "1.1.1.2"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "click" },
+    { name = "click", marker = "python_full_version < '3.12' or (extra == 'group-5-pygef-polars1' and extra == 'group-5-pygef-polars2')" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/c3/a4/34847b59150da33690a36da3681d6bbc2ec14ee9a846bc30a6746e5984e4/click_plugins-1.1.1.2.tar.gz", hash = "sha256:d7af3984a99d243c131aa1a828331e7630f4a88a9741fd05c927b204bcf92261", size = 8343, upload-time = "2025-06-25T00:47:37.555Z" }
 wheels = [
@@ -237,7 +241,7 @@ name = "cligj"
 version = "0.7.2"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "click" },
+    { name = "click", marker = "python_full_version < '3.12' or (extra == 'group-5-pygef-polars1' and extra == 'group-5-pygef-polars2')" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/ea/0d/837dbd5d8430fd0f01ed72c4cfb2f548180f4c68c635df84ce87956cff32/cligj-0.7.2.tar.gz", hash = "sha256:a4bc13d623356b373c2c27c53dbd9c68cae5d526270bfa71f6c6fa69669c6b27", size = 9803, upload-time = "2021-05-28T21:23:27.935Z" }
 wheels = [
@@ -272,8 +276,8 @@ dependencies = [
     { name = "matplotlib" },
     { name = "mercantile" },
     { name = "pillow" },
-    { name = "rasterio", version = "1.4.4", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
-    { name = "rasterio", version = "1.5.2", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
+    { name = "rasterio", version = "1.4.4", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12' or (extra == 'group-5-pygef-polars1' and extra == 'group-5-pygef-polars2')" },
+    { name = "rasterio", version = "1.5.2", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12' or (extra == 'group-5-pygef-polars1' and extra == 'group-5-pygef-polars2')" },
     { name = "requests" },
     { name = "xyzservices" },
 ]
@@ -290,7 +294,7 @@ resolution-markers = [
     "python_full_version < '3.12'",
 ]
 dependencies = [
-    { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" } },
+    { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12' or (extra == 'group-5-pygef-polars1' and extra == 'group-5-pygef-polars2')" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/58/01/1253e6698a07380cd31a736d248a3f2a50a7c88779a1813da27503cadc2a/contourpy-1.3.3.tar.gz", hash = "sha256:083e12155b210502d0bca491432bb04d56dc3432f95a979b429f2848c3dbe880", size = 13466174, upload-time = "2025-07-26T12:03:12.549Z" }
 wheels = [
@@ -376,7 +380,7 @@ resolution-markers = [
     "python_full_version == '3.12.*'",
 ]
 dependencies = [
-    { name = "numpy", version = "2.5.5", source = { registry = "https://pypi.org/simple" } },
+    { name = "numpy", version = "2.5.5", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12' or (extra == 'group-5-pygef-polars1' and extra == 'group-5-pygef-polars2')" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/83/5a/a55177dd22553a277388e8a1b3220e92de91bacb28356cdc73caa240121d/contourpy-1.4.0.tar.gz", hash = "sha256:20156f5a1ac4f8ce02656e39a61e82164a3d359796dc8026f75b062783d500e1", size = 13323726, upload-time = "2026-09-11T19:05:05.808Z" }
 wheels = [
@@ -679,17 +683,17 @@ name = "ipython"
 version = "9.19.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "colorama", marker = "sys_platform == 'win32'" },
+    { name = "colorama", marker = "sys_platform == 'win32' or (extra == 'group-5-pygef-polars1' and extra == 'group-5-pygef-polars2')" },
     { name = "ipython-pygments-lexers" },
     { name = "jedi" },
     { name = "matplotlib-inline" },
-    { name = "pexpect", marker = "sys_platform != 'emscripten' and sys_platform != 'win32'" },
+    { name = "pexpect", marker = "(sys_platform != 'emscripten' and sys_platform != 'win32') or (sys_platform == 'emscripten' and extra == 'group-5-pygef-polars1' and extra == 'group-5-pygef-polars2') or (sys_platform == 'win32' and extra == 'group-5-pygef-polars1' and extra == 'group-5-pygef-polars2')" },
     { name = "prompt-toolkit" },
-    { name = "psutil", marker = "sys_platform != 'android' and sys_platform != 'cygwin' and sys_platform != 'emscripten'" },
+    { name = "psutil", marker = "(sys_platform != 'android' and sys_platform != 'cygwin' and sys_platform != 'emscripten') or (sys_platform == 'android' and extra == 'group-5-pygef-polars1' and extra == 'group-5-pygef-polars2') or (sys_platform == 'cygwin' and extra == 'group-5-pygef-polars1' and extra == 'group-5-pygef-polars2') or (sys_platform == 'emscripten' and extra == 'group-5-pygef-polars1' and extra == 'group-5-pygef-polars2')" },
     { name = "pygments" },
     { name = "stack-data" },
     { name = "traitlets" },
-    { name = "typing-extensions", marker = "python_full_version < '3.12'" },
+    { name = "typing-extensions", marker = "python_full_version < '3.12' or (extra == 'group-5-pygef-polars1' and extra == 'group-5-pygef-polars2')" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/00/7e/26321a87b91702b94b62a8d90acdbff90d7d928e0216457c24a30dc25b86/ipython-9.19.1.tar.gz", hash = "sha256:8d717edbe293adcb1b9fdeaad7ccfb1573f62d91bc10f0ae62604dbf31e6acac", size = 4438506, upload-time = "2026-11-23T09:06:30.123Z" }
 wheels = [
@@ -1053,13 +1057,13 @@ name = "matplotlib"
 version = "3.11.2"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "contourpy", version = "1.3.3", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
-    { name = "contourpy", version = "1.4.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
+    { name = "contourpy", version = "1.3.3", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12' or (extra == 'group-5-pygef-polars1' and extra == 'group-5-pygef-polars2')" },
+    { name = "contourpy", version = "1.4.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12' or (extra == 'group-5-pygef-polars1' and extra == 'group-5-pygef-polars2')" },
     { name = "cycler" },
     { name = "fonttools" },
     { name = "kiwisolver" },
-    { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
-    { name = "numpy", version = "2.5.5", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
+    { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12' or (extra == 'group-5-pygef-polars1' and extra == 'group-5-pygef-polars2')" },
+    { name = "numpy", version = "2.5.5", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12' or (extra == 'group-5-pygef-polars1' and extra == 'group-5-pygef-polars2')" },
     { name = "packaging" },
     { name = "pillow" },
     { name = "pyparsing" },
@@ -1389,8 +1393,13 @@ wheels = [
 name = "polars"
 version = "1.44.2"
 source = { registry = "https://pypi.org/simple" }
+resolution-markers = [
+    "python_full_version >= '3.13'",
+    "python_full_version == '3.12.*'",
+    "python_full_version < '3.12'",
+]
 dependencies = [
-    { name = "polars-runtime-32" },
+    { name = "polars-runtime-32", version = "1.44.2", source = { registry = "https://pypi.org/simple" }, marker = "extra == 'group-5-pygef-polars1'" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/a4/15/e8541eefc22fbc7ca89bcb5112298a153729f73cfbc0cf6a668e509f975c/polars-1.44.2.tar.gz", hash = "sha256:86c8e26b6c2de8c8d344bb910b74dfc47b118ac3fe0f19b44909467990a0b281", size = 766272, upload-time = "2026-09-09T07:42:08.859Z" }
 wheels = [
@@ -1398,9 +1407,31 @@ wheels = [
 ]
 
 [[package]]
+name = "polars"
+version = "2.2.0"
+source = { registry = "https://pypi.org/simple" }
+resolution-markers = [
+    "python_full_version >= '3.13'",
+    "python_full_version == '3.12.*'",
+    "python_full_version < '3.12'",
+]
+dependencies = [
+    { name = "polars-runtime-32", version = "2.2.0", source = { registry = "https://pypi.org/simple" }, marker = "extra == 'group-5-pygef-polars2' or extra != 'group-5-pygef-polars1'" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/83/a3/69b118378276da546b6721b6b41a35c5a3de87f39c75779e4ef289f1aa56/polars-2.2.0.tar.gz", hash = "sha256:fce26202b9b6c3b6f4139dccef29ed46303d9461d30d9dab9965cc552e44c8b1", size = 925113, upload-time = "2026-11-24T18:18:26.64Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/03/bd/f7e92f928be51649fb5ab5b230a5a1ff86c43402836b8989d16c6491fe75/polars-2.2.0-py3-none-any.whl", hash = "sha256:892770de126ceb0233e7dee9084c69bd49dd3c8939f90c4a53eb7b5dc735d60f", size = 1031193, upload-time = "2026-11-24T18:15:56.74Z" },
+]
+
+[[package]]
 name = "polars-runtime-32"
 version = "1.44.2"
 source = { registry = "https://pypi.org/simple" }
+resolution-markers = [
+    "python_full_version >= '3.13'",
+    "python_full_version == '3.12.*'",
+    "python_full_version < '3.12'",
+]
 sdist = { url = "https://files.pythonhosted.org/packages/d4/a1/a7eace6587b56f22cf2a21ab4d5e695db372dc23fd96accb68b1ec12660b/polars_runtime_32-1.44.2.tar.gz", hash = "sha256:b84842f7d621aaca7a52e165e19a24f89db45f8aa13744941430218419a14a67", size = 3172205, upload-time = "2026-09-09T07:42:10.851Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/99/5b/a5215f82c3dd443dc5d6911b0d3e937f97056e0ef7753f7e123422481a18/polars_runtime_32-1.44.2-cp310-abi3-macosx_10_12_x86_64.whl", hash = "sha256:1fd536720668ba203a16a20b08cd6b23057e407a0279cf36b2f35f879d6e3208", size = 48334014, upload-time = "2026-09-09T07:40:16.43Z" },
@@ -1411,6 +1442,27 @@ wheels = [
     { url = "https://files.pythonhosted.org/packages/06/8f/d741afb1dcd1848161189e017d27972e7e78556d8dce66b94d4235093706/polars_runtime_32-1.44.2-cp310-abi3-musllinux_1_2_x86_64.whl", hash = "sha256:c4a09fb14aad711526346efc0cb2015c2fd0555ce4118b6524e5debbaea65ff5", size = 49887654, upload-time = "2026-09-09T07:40:37.455Z" },
     { url = "https://files.pythonhosted.org/packages/ba/e7/c61c1c7eea37705920fe7c1302d1dd80d1165db2b928f0da3eae6d1ebb75/polars_runtime_32-1.44.2-cp310-abi3-win_amd64.whl", hash = "sha256:8598e7a20efba70bb74978c7df7af7c606ff4d79b9b48fdd808250b189bc9a13", size = 51297967, upload-time = "2026-09-09T07:40:41.993Z" },
     { url = "https://files.pythonhosted.org/packages/e7/a0/d0dd0d2ec95fa328dd47055905fae53ba3cd79f11c8973326ebe75a49e4c/polars_runtime_32-1.44.2-cp310-abi3-win_arm64.whl", hash = "sha256:d51040d3ab40157f6db3c62be59cab5b80fb3c8d158924769c4982a1c8eef730", size = 44303345, upload-time = "2026-09-09T07:40:47.081Z" },
+]
+
+[[package]]
+name = "polars-runtime-32"
+version = "2.2.0"
+source = { registry = "https://pypi.org/simple" }
+resolution-markers = [
+    "python_full_version >= '3.13'",
+    "python_full_version == '3.12.*'",
+    "python_full_version < '3.12'",
+]
+sdist = { url = "https://files.pythonhosted.org/packages/ab/28/bd0d5105c29fc0531bbaa2f12e079beed0af6a6499ca2a813c22d81b4da8/polars_runtime_32-2.2.0.tar.gz", hash = "sha256:cdc981fc9b4b046b5abf1fd79b5f09e41ecdcdf3017d394fedcc77c7567e2e41", size = 4426825, upload-time = "2026-11-24T18:18:27.86Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/08/a2/e324c50dc6946cdc0545df232a5e074ebfb4e892b54f2bc54f4be92dd30a/polars_runtime_32-2.2.0-cp311-abi3-macosx_10_12_x86_64.whl", hash = "sha256:f5ab0b343284506a11b01b77b70324772f65547e48043f272bb93aba83911559", size = 50759576, upload-time = "2026-11-24T18:15:59.757Z" },
+    { url = "https://files.pythonhosted.org/packages/43/29/e8c98673ab4a88fedf7bca8b45d937bb01998e25c9b160b4e242d6c6a395/polars_runtime_32-2.2.0-cp311-abi3-macosx_11_0_arm64.whl", hash = "sha256:d4a718a61f58fe852c7770c7a706966d1830518dcb57aac9527eb7fa33924684", size = 45552326, upload-time = "2026-11-24T18:16:02.948Z" },
+    { url = "https://files.pythonhosted.org/packages/53/f9/539a01f4088bb874ac2288e9252d05b841c7c41ba2e40c160cbf56f54b66/polars_runtime_32-2.2.0-cp311-abi3-manylinux_2_17_aarch64.manylinux2014_aarch64.whl", hash = "sha256:ea23b6151a3b87e575f5ede4cddbc2068d5a08ad371fbe3025ea9445389c8d74", size = 47778772, upload-time = "2026-11-24T18:16:05.931Z" },
+    { url = "https://files.pythonhosted.org/packages/ef/f8/45a4df9586584f0ed5e5f06b684e7b1e83fa1e38eb1b67efd73647c07f66/polars_runtime_32-2.2.0-cp311-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl", hash = "sha256:4e5aea725db862ebbaf7f54511d0b2a89b40c8e8fcf6b4ba8cd61331579c9ba9", size = 52143061, upload-time = "2026-11-24T18:16:08.85Z" },
+    { url = "https://files.pythonhosted.org/packages/01/f0/e6452e4b7ccb25e7a63b39c7be631285c1d2ad0d6fdd60e38881bd2ef42c/polars_runtime_32-2.2.0-cp311-abi3-musllinux_1_2_aarch64.whl", hash = "sha256:28755e0890786cfa762141a8a927ac332bd236f599950012b414a7e1c35692b9", size = 47942625, upload-time = "2026-11-24T18:16:12.091Z" },
+    { url = "https://files.pythonhosted.org/packages/45/1e/6f8d85c61a7e98b12a595107acbd61a24d9ad743d9d0aab28ef55bb0c06a/polars_runtime_32-2.2.0-cp311-abi3-musllinux_1_2_x86_64.whl", hash = "sha256:42252974155821799b161cb9e5166f1764375343cff3d5fbe2212643d0debb8a", size = 52216657, upload-time = "2026-11-24T18:16:15.039Z" },
+    { url = "https://files.pythonhosted.org/packages/98/b0/46ba9b0a91334c88d4e5d5108daccaeda1e77726ca11f31357191d7aae69/polars_runtime_32-2.2.0-cp311-abi3-win_amd64.whl", hash = "sha256:3f2d5e0a7d9e03aef11d382b36dc94246ab481b183ec3607a5d92c587f58dacf", size = 51306423, upload-time = "2026-11-24T18:16:18.099Z" },
+    { url = "https://files.pythonhosted.org/packages/87/41/67a04da817ce2cfe3cda95c7c3b8b654f01e80bb345905238bff85a6bce9/polars_runtime_32-2.2.0-cp311-abi3-win_arm64.whl", hash = "sha256:4f8ec9b7d419ffbba06226aa127444a8a2e9c9c9aeb6a5fb6d1a00c4f19744fe", size = 45845426, upload-time = "2026-11-24T18:16:57.896Z" },
 ]
 
 [[package]]
@@ -1599,20 +1651,21 @@ source = { editable = "." }
 dependencies = [
     { name = "gef-file-to-map" },
     { name = "lxml" },
-    { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
-    { name = "numpy", version = "2.5.5", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
-    { name = "polars" },
+    { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12' or (extra == 'group-5-pygef-polars1' and extra == 'group-5-pygef-polars2')" },
+    { name = "numpy", version = "2.5.5", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12' or (extra == 'group-5-pygef-polars1' and extra == 'group-5-pygef-polars2')" },
+    { name = "polars", version = "1.44.2", source = { registry = "https://pypi.org/simple" }, marker = "extra == 'group-5-pygef-polars1'" },
+    { name = "polars", version = "2.2.0", source = { registry = "https://pypi.org/simple" }, marker = "extra == 'group-5-pygef-polars2' or extra != 'group-5-pygef-polars1'" },
 ]
 
 [package.optional-dependencies]
 docs = [
     { name = "asteroid-sphinx-theme" },
     { name = "ipython" },
-    { name = "sphinx", version = "9.0.4", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
-    { name = "sphinx", version = "9.1.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version == '3.12.*'" },
-    { name = "sphinx", version = "9.2.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.13'" },
-    { name = "sphinx-autodoc-typehints", version = "3.6.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
-    { name = "sphinx-autodoc-typehints", version = "3.17.7", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
+    { name = "sphinx", version = "9.0.4", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12' or (extra == 'group-5-pygef-polars1' and extra == 'group-5-pygef-polars2')" },
+    { name = "sphinx", version = "9.1.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version == '3.12.*' or (extra == 'group-5-pygef-polars1' and extra == 'group-5-pygef-polars2')" },
+    { name = "sphinx", version = "9.2.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.13' or (extra == 'group-5-pygef-polars1' and extra == 'group-5-pygef-polars2')" },
+    { name = "sphinx-autodoc-typehints", version = "3.6.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12' or (extra == 'group-5-pygef-polars1' and extra == 'group-5-pygef-polars2')" },
+    { name = "sphinx-autodoc-typehints", version = "3.17.7", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12' or (extra == 'group-5-pygef-polars1' and extra == 'group-5-pygef-polars2')" },
     { name = "sphinx-rtd-theme" },
 ]
 map = [
@@ -1626,6 +1679,14 @@ test = [
     { name = "pytest" },
 ]
 
+[package.dev-dependencies]
+polars1 = [
+    { name = "polars", version = "1.44.2", source = { registry = "https://pypi.org/simple" } },
+]
+polars2 = [
+    { name = "polars", version = "2.2.0", source = { registry = "https://pypi.org/simple" } },
+]
+
 [package.metadata]
 requires-dist = [
     { name = "asteroid-sphinx-theme", marker = "extra == 'docs'" },
@@ -1636,13 +1697,17 @@ requires-dist = [
     { name = "lxml", specifier = ">=5,<7" },
     { name = "matplotlib", marker = "extra == 'plot'", specifier = ">=3.6,<4" },
     { name = "numpy", specifier = ">2,<3" },
-    { name = "polars", specifier = ">=1,<2" },
+    { name = "polars", specifier = ">=1,<3" },
     { name = "pytest", marker = "extra == 'test'", specifier = ">=9,<10" },
     { name = "sphinx", marker = "extra == 'docs'" },
     { name = "sphinx-autodoc-typehints", marker = "extra == 'docs'" },
     { name = "sphinx-rtd-theme", marker = "extra == 'docs'" },
 ]
 provides-extras = ["plot", "test", "docs", "map"]
+
+[package.metadata.requires-dev]
+polars1 = [{ name = "polars", specifier = ">=1,<2" }]
+polars2 = [{ name = "polars", specifier = ">=2,<3" }]
 
 [[package]]
 name = "pygments"
@@ -1667,7 +1732,7 @@ name = "pytest"
 version = "9.2.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "colorama", marker = "sys_platform == 'win32'" },
+    { name = "colorama", marker = "sys_platform == 'win32' or (extra == 'group-5-pygef-polars1' and extra == 'group-5-pygef-polars2')" },
     { name = "iniconfig" },
     { name = "packaging" },
     { name = "pluggy" },
@@ -1698,14 +1763,14 @@ resolution-markers = [
     "python_full_version < '3.12'",
 ]
 dependencies = [
-    { name = "affine" },
-    { name = "attrs" },
-    { name = "certifi" },
-    { name = "click" },
-    { name = "click-plugins" },
-    { name = "cligj" },
-    { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" } },
-    { name = "pyparsing" },
+    { name = "affine", marker = "python_full_version < '3.12' or (extra == 'group-5-pygef-polars1' and extra == 'group-5-pygef-polars2')" },
+    { name = "attrs", marker = "python_full_version < '3.12' or (extra == 'group-5-pygef-polars1' and extra == 'group-5-pygef-polars2')" },
+    { name = "certifi", marker = "python_full_version < '3.12' or (extra == 'group-5-pygef-polars1' and extra == 'group-5-pygef-polars2')" },
+    { name = "click", marker = "python_full_version < '3.12' or (extra == 'group-5-pygef-polars1' and extra == 'group-5-pygef-polars2')" },
+    { name = "click-plugins", marker = "python_full_version < '3.12' or (extra == 'group-5-pygef-polars1' and extra == 'group-5-pygef-polars2')" },
+    { name = "cligj", marker = "python_full_version < '3.12' or (extra == 'group-5-pygef-polars1' and extra == 'group-5-pygef-polars2')" },
+    { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12' or (extra == 'group-5-pygef-polars1' and extra == 'group-5-pygef-polars2')" },
+    { name = "pyparsing", marker = "python_full_version < '3.12' or (extra == 'group-5-pygef-polars1' and extra == 'group-5-pygef-polars2')" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/ec/fa/fce8dc9f09e5bc6520b6fc1b4ecfa510af9ca06eb42ad7bdff9c9b8989d0/rasterio-1.4.4.tar.gz", hash = "sha256:c95424e2c7f009b8f7df1095d645c52895cd332c0c2e1b4c2e073ea28b930320", size = 445004, upload-time = "2025-12-12T18:01:08.971Z" }
 wheels = [
@@ -1756,12 +1821,12 @@ resolution-markers = [
     "python_full_version == '3.12.*'",
 ]
 dependencies = [
-    { name = "affine" },
-    { name = "attrs" },
-    { name = "certifi" },
-    { name = "click" },
-    { name = "numpy", version = "2.5.5", source = { registry = "https://pypi.org/simple" } },
-    { name = "pyparsing" },
+    { name = "affine", marker = "python_full_version >= '3.12' or (extra == 'group-5-pygef-polars1' and extra == 'group-5-pygef-polars2')" },
+    { name = "attrs", marker = "python_full_version >= '3.12' or (extra == 'group-5-pygef-polars1' and extra == 'group-5-pygef-polars2')" },
+    { name = "certifi", marker = "python_full_version >= '3.12' or (extra == 'group-5-pygef-polars1' and extra == 'group-5-pygef-polars2')" },
+    { name = "click", marker = "python_full_version >= '3.12' or (extra == 'group-5-pygef-polars1' and extra == 'group-5-pygef-polars2')" },
+    { name = "numpy", version = "2.5.5", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12' or (extra == 'group-5-pygef-polars1' and extra == 'group-5-pygef-polars2')" },
+    { name = "pyparsing", marker = "python_full_version >= '3.12' or (extra == 'group-5-pygef-polars1' and extra == 'group-5-pygef-polars2')" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/51/90/bd0a124e164f5fe776084c9731b43ab136b31281a18608e617cdb5f2be70/rasterio-1.5.2.tar.gz", hash = "sha256:e65a15b7bd22ce8f8ce8159856669dc9fafabf66cde6156e8f8e71d55abcd515", size = 458586, upload-time = "2026-09-30T15:57:14.889Z" }
 wheels = [
@@ -1854,23 +1919,23 @@ resolution-markers = [
     "python_full_version < '3.12'",
 ]
 dependencies = [
-    { name = "alabaster" },
-    { name = "babel" },
-    { name = "colorama", marker = "sys_platform == 'win32'" },
-    { name = "docutils" },
-    { name = "imagesize" },
-    { name = "jinja2" },
-    { name = "packaging" },
-    { name = "pygments" },
-    { name = "requests" },
-    { name = "roman-numerals" },
-    { name = "snowballstemmer" },
-    { name = "sphinxcontrib-applehelp" },
-    { name = "sphinxcontrib-devhelp" },
-    { name = "sphinxcontrib-htmlhelp" },
-    { name = "sphinxcontrib-jsmath" },
-    { name = "sphinxcontrib-qthelp" },
-    { name = "sphinxcontrib-serializinghtml" },
+    { name = "alabaster", marker = "python_full_version < '3.12' or (extra == 'group-5-pygef-polars1' and extra == 'group-5-pygef-polars2')" },
+    { name = "babel", marker = "python_full_version < '3.12' or (extra == 'group-5-pygef-polars1' and extra == 'group-5-pygef-polars2')" },
+    { name = "colorama", marker = "(python_full_version < '3.12' and sys_platform == 'win32') or (python_full_version >= '3.12' and extra == 'group-5-pygef-polars1' and extra == 'group-5-pygef-polars2') or (sys_platform != 'win32' and extra == 'group-5-pygef-polars1' and extra == 'group-5-pygef-polars2')" },
+    { name = "docutils", marker = "python_full_version < '3.12' or (extra == 'group-5-pygef-polars1' and extra == 'group-5-pygef-polars2')" },
+    { name = "imagesize", marker = "python_full_version < '3.12' or (extra == 'group-5-pygef-polars1' and extra == 'group-5-pygef-polars2')" },
+    { name = "jinja2", marker = "python_full_version < '3.12' or (extra == 'group-5-pygef-polars1' and extra == 'group-5-pygef-polars2')" },
+    { name = "packaging", marker = "python_full_version < '3.12' or (extra == 'group-5-pygef-polars1' and extra == 'group-5-pygef-polars2')" },
+    { name = "pygments", marker = "python_full_version < '3.12' or (extra == 'group-5-pygef-polars1' and extra == 'group-5-pygef-polars2')" },
+    { name = "requests", marker = "python_full_version < '3.12' or (extra == 'group-5-pygef-polars1' and extra == 'group-5-pygef-polars2')" },
+    { name = "roman-numerals", marker = "python_full_version < '3.12' or (extra == 'group-5-pygef-polars1' and extra == 'group-5-pygef-polars2')" },
+    { name = "snowballstemmer", marker = "python_full_version < '3.12' or (extra == 'group-5-pygef-polars1' and extra == 'group-5-pygef-polars2')" },
+    { name = "sphinxcontrib-applehelp", marker = "python_full_version < '3.12' or (extra == 'group-5-pygef-polars1' and extra == 'group-5-pygef-polars2')" },
+    { name = "sphinxcontrib-devhelp", marker = "python_full_version < '3.12' or (extra == 'group-5-pygef-polars1' and extra == 'group-5-pygef-polars2')" },
+    { name = "sphinxcontrib-htmlhelp", marker = "python_full_version < '3.12' or (extra == 'group-5-pygef-polars1' and extra == 'group-5-pygef-polars2')" },
+    { name = "sphinxcontrib-jsmath", marker = "python_full_version < '3.12' or (extra == 'group-5-pygef-polars1' and extra == 'group-5-pygef-polars2')" },
+    { name = "sphinxcontrib-qthelp", marker = "python_full_version < '3.12' or (extra == 'group-5-pygef-polars1' and extra == 'group-5-pygef-polars2')" },
+    { name = "sphinxcontrib-serializinghtml", marker = "python_full_version < '3.12' or (extra == 'group-5-pygef-polars1' and extra == 'group-5-pygef-polars2')" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/42/50/a8c6ccc36d5eacdfd7913ddccd15a9cee03ecafc5ee2bc40e1f168d85022/sphinx-9.0.4.tar.gz", hash = "sha256:594ef59d042972abbc581d8baa577404abe4e6c3b04ef61bd7fc2acbd51f3fa3", size = 8710502, upload-time = "2025-12-04T07:45:27.343Z" }
 wheels = [
@@ -1885,23 +1950,23 @@ resolution-markers = [
     "python_full_version == '3.12.*'",
 ]
 dependencies = [
-    { name = "alabaster" },
-    { name = "babel" },
-    { name = "colorama", marker = "sys_platform == 'win32'" },
-    { name = "docutils" },
-    { name = "imagesize" },
-    { name = "jinja2" },
-    { name = "packaging" },
-    { name = "pygments" },
-    { name = "requests" },
-    { name = "roman-numerals" },
-    { name = "snowballstemmer" },
-    { name = "sphinxcontrib-applehelp" },
-    { name = "sphinxcontrib-devhelp" },
-    { name = "sphinxcontrib-htmlhelp" },
-    { name = "sphinxcontrib-jsmath" },
-    { name = "sphinxcontrib-qthelp" },
-    { name = "sphinxcontrib-serializinghtml" },
+    { name = "alabaster", marker = "python_full_version == '3.12.*' or (extra == 'group-5-pygef-polars1' and extra == 'group-5-pygef-polars2')" },
+    { name = "babel", marker = "python_full_version == '3.12.*' or (extra == 'group-5-pygef-polars1' and extra == 'group-5-pygef-polars2')" },
+    { name = "colorama", marker = "(python_full_version == '3.12.*' and sys_platform == 'win32') or (python_full_version != '3.12.*' and extra == 'group-5-pygef-polars1' and extra == 'group-5-pygef-polars2') or (sys_platform != 'win32' and extra == 'group-5-pygef-polars1' and extra == 'group-5-pygef-polars2')" },
+    { name = "docutils", marker = "python_full_version == '3.12.*' or (extra == 'group-5-pygef-polars1' and extra == 'group-5-pygef-polars2')" },
+    { name = "imagesize", marker = "python_full_version == '3.12.*' or (extra == 'group-5-pygef-polars1' and extra == 'group-5-pygef-polars2')" },
+    { name = "jinja2", marker = "python_full_version == '3.12.*' or (extra == 'group-5-pygef-polars1' and extra == 'group-5-pygef-polars2')" },
+    { name = "packaging", marker = "python_full_version == '3.12.*' or (extra == 'group-5-pygef-polars1' and extra == 'group-5-pygef-polars2')" },
+    { name = "pygments", marker = "python_full_version == '3.12.*' or (extra == 'group-5-pygef-polars1' and extra == 'group-5-pygef-polars2')" },
+    { name = "requests", marker = "python_full_version == '3.12.*' or (extra == 'group-5-pygef-polars1' and extra == 'group-5-pygef-polars2')" },
+    { name = "roman-numerals", marker = "python_full_version == '3.12.*' or (extra == 'group-5-pygef-polars1' and extra == 'group-5-pygef-polars2')" },
+    { name = "snowballstemmer", marker = "python_full_version == '3.12.*' or (extra == 'group-5-pygef-polars1' and extra == 'group-5-pygef-polars2')" },
+    { name = "sphinxcontrib-applehelp", marker = "python_full_version == '3.12.*' or (extra == 'group-5-pygef-polars1' and extra == 'group-5-pygef-polars2')" },
+    { name = "sphinxcontrib-devhelp", marker = "python_full_version == '3.12.*' or (extra == 'group-5-pygef-polars1' and extra == 'group-5-pygef-polars2')" },
+    { name = "sphinxcontrib-htmlhelp", marker = "python_full_version == '3.12.*' or (extra == 'group-5-pygef-polars1' and extra == 'group-5-pygef-polars2')" },
+    { name = "sphinxcontrib-jsmath", marker = "python_full_version == '3.12.*' or (extra == 'group-5-pygef-polars1' and extra == 'group-5-pygef-polars2')" },
+    { name = "sphinxcontrib-qthelp", marker = "python_full_version == '3.12.*' or (extra == 'group-5-pygef-polars1' and extra == 'group-5-pygef-polars2')" },
+    { name = "sphinxcontrib-serializinghtml", marker = "python_full_version == '3.12.*' or (extra == 'group-5-pygef-polars1' and extra == 'group-5-pygef-polars2')" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/fc/73/567727fc8c8d85bc3adc88a246e12937cfda8d565cf1d80e85bceaa61fe5/sphinx-9.1.1.tar.gz", hash = "sha256:48b627f02908f22c601b3ba9c7b17265b4f315dd05c8bc64cd4da41183f44fbc", size = 8725638, upload-time = "2026-10-20T00:41:13.96Z" }
 wheels = [
@@ -1916,23 +1981,23 @@ resolution-markers = [
     "python_full_version >= '3.13'",
 ]
 dependencies = [
-    { name = "alabaster" },
-    { name = "babel" },
-    { name = "colorama", marker = "sys_platform == 'win32'" },
-    { name = "docutils" },
-    { name = "imagesize" },
-    { name = "jinja2" },
-    { name = "packaging" },
-    { name = "pygments" },
-    { name = "requests" },
-    { name = "roman-numerals" },
-    { name = "snowballstemmer" },
-    { name = "sphinxcontrib-applehelp" },
-    { name = "sphinxcontrib-devhelp" },
-    { name = "sphinxcontrib-htmlhelp" },
-    { name = "sphinxcontrib-jsmath" },
-    { name = "sphinxcontrib-qthelp" },
-    { name = "sphinxcontrib-serializinghtml" },
+    { name = "alabaster", marker = "python_full_version >= '3.13' or (extra == 'group-5-pygef-polars1' and extra == 'group-5-pygef-polars2')" },
+    { name = "babel", marker = "python_full_version >= '3.13' or (extra == 'group-5-pygef-polars1' and extra == 'group-5-pygef-polars2')" },
+    { name = "colorama", marker = "(python_full_version >= '3.13' and sys_platform == 'win32') or (python_full_version < '3.13' and extra == 'group-5-pygef-polars1' and extra == 'group-5-pygef-polars2') or (sys_platform != 'win32' and extra == 'group-5-pygef-polars1' and extra == 'group-5-pygef-polars2')" },
+    { name = "docutils", marker = "python_full_version >= '3.13' or (extra == 'group-5-pygef-polars1' and extra == 'group-5-pygef-polars2')" },
+    { name = "imagesize", marker = "python_full_version >= '3.13' or (extra == 'group-5-pygef-polars1' and extra == 'group-5-pygef-polars2')" },
+    { name = "jinja2", marker = "python_full_version >= '3.13' or (extra == 'group-5-pygef-polars1' and extra == 'group-5-pygef-polars2')" },
+    { name = "packaging", marker = "python_full_version >= '3.13' or (extra == 'group-5-pygef-polars1' and extra == 'group-5-pygef-polars2')" },
+    { name = "pygments", marker = "python_full_version >= '3.13' or (extra == 'group-5-pygef-polars1' and extra == 'group-5-pygef-polars2')" },
+    { name = "requests", marker = "python_full_version >= '3.13' or (extra == 'group-5-pygef-polars1' and extra == 'group-5-pygef-polars2')" },
+    { name = "roman-numerals", marker = "python_full_version >= '3.13' or (extra == 'group-5-pygef-polars1' and extra == 'group-5-pygef-polars2')" },
+    { name = "snowballstemmer", marker = "python_full_version >= '3.13' or (extra == 'group-5-pygef-polars1' and extra == 'group-5-pygef-polars2')" },
+    { name = "sphinxcontrib-applehelp", marker = "python_full_version >= '3.13' or (extra == 'group-5-pygef-polars1' and extra == 'group-5-pygef-polars2')" },
+    { name = "sphinxcontrib-devhelp", marker = "python_full_version >= '3.13' or (extra == 'group-5-pygef-polars1' and extra == 'group-5-pygef-polars2')" },
+    { name = "sphinxcontrib-htmlhelp", marker = "python_full_version >= '3.13' or (extra == 'group-5-pygef-polars1' and extra == 'group-5-pygef-polars2')" },
+    { name = "sphinxcontrib-jsmath", marker = "python_full_version >= '3.13' or (extra == 'group-5-pygef-polars1' and extra == 'group-5-pygef-polars2')" },
+    { name = "sphinxcontrib-qthelp", marker = "python_full_version >= '3.13' or (extra == 'group-5-pygef-polars1' and extra == 'group-5-pygef-polars2')" },
+    { name = "sphinxcontrib-serializinghtml", marker = "python_full_version >= '3.13' or (extra == 'group-5-pygef-polars1' and extra == 'group-5-pygef-polars2')" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/64/d4/413466f0be8b1cb0e3e43893a148b96d7462d0923d82b4166b21afc5f30c/sphinx-9.2.0.tar.gz", hash = "sha256:90470459f3cab15d9dfed146c71cf77694b0445df17b2e0e69059cb9f7fc9ee4", size = 8782438, upload-time = "2026-10-21T00:05:15.019Z" }
 wheels = [
@@ -1947,7 +2012,7 @@ resolution-markers = [
     "python_full_version < '3.12'",
 ]
 dependencies = [
-    { name = "sphinx", version = "9.0.4", source = { registry = "https://pypi.org/simple" } },
+    { name = "sphinx", version = "9.0.4", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12' or (extra == 'group-5-pygef-polars1' and extra == 'group-5-pygef-polars2')" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/1d/f6/bdd93582b2aaad2cfe9eb5695a44883c8bc44572dd3c351a947acbb13789/sphinx_autodoc_typehints-3.6.1.tar.gz", hash = "sha256:fa0b686ae1b85965116c88260e5e4b82faec3687c2e94d6a10f9b36c3743e2fe", size = 37563, upload-time = "2026-01-02T15:23:46.543Z" }
 wheels = [
@@ -1963,11 +2028,11 @@ resolution-markers = [
     "python_full_version == '3.12.*'",
 ]
 dependencies = [
-    { name = "docutils" },
-    { name = "pygments" },
-    { name = "sphinx", version = "9.1.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.13'" },
-    { name = "sphinx", version = "9.2.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.13'" },
-    { name = "typing-extensions" },
+    { name = "docutils", marker = "python_full_version >= '3.12' or (extra == 'group-5-pygef-polars1' and extra == 'group-5-pygef-polars2')" },
+    { name = "pygments", marker = "python_full_version >= '3.12' or (extra == 'group-5-pygef-polars1' and extra == 'group-5-pygef-polars2')" },
+    { name = "sphinx", version = "9.1.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version == '3.12.*' or (extra == 'group-5-pygef-polars1' and extra == 'group-5-pygef-polars2')" },
+    { name = "sphinx", version = "9.2.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.13' or (extra == 'group-5-pygef-polars1' and extra == 'group-5-pygef-polars2')" },
+    { name = "typing-extensions", marker = "python_full_version >= '3.12' or (extra == 'group-5-pygef-polars1' and extra == 'group-5-pygef-polars2')" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/e4/a4/d8e90d76de41a4f297e2ba132bf66ea7482c44072ee604d4433dddcd98e2/sphinx_autodoc_typehints-3.17.7.tar.gz", hash = "sha256:7796aec473aafac09d37158586fe96092ac50c4c66b427b24b7101343ce084bd", size = 525867, upload-time = "2026-11-23T19:20:42.643Z" }
 wheels = [
@@ -1980,9 +2045,9 @@ version = "3.1.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "docutils" },
-    { name = "sphinx", version = "9.0.4", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
-    { name = "sphinx", version = "9.1.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version == '3.12.*'" },
-    { name = "sphinx", version = "9.2.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.13'" },
+    { name = "sphinx", version = "9.0.4", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12' or (extra == 'group-5-pygef-polars1' and extra == 'group-5-pygef-polars2')" },
+    { name = "sphinx", version = "9.1.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version == '3.12.*' or (extra == 'group-5-pygef-polars1' and extra == 'group-5-pygef-polars2')" },
+    { name = "sphinx", version = "9.2.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.13' or (extra == 'group-5-pygef-polars1' and extra == 'group-5-pygef-polars2')" },
     { name = "sphinxcontrib-jquery" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/84/68/a1bfbf38c0f7bccc9b10bbf76b94606f64acb1552ae394f0b8285bfaea25/sphinx_rtd_theme-3.1.0.tar.gz", hash = "sha256:b44276f2c276e909239a4f6c955aa667aaafeb78597923b1c60babc76db78e4c", size = 7620915, upload-time = "2026-01-12T16:03:31.17Z" }
@@ -2022,9 +2087,9 @@ name = "sphinxcontrib-jquery"
 version = "4.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "sphinx", version = "9.0.4", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
-    { name = "sphinx", version = "9.1.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version == '3.12.*'" },
-    { name = "sphinx", version = "9.2.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.13'" },
+    { name = "sphinx", version = "9.0.4", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12' or (extra == 'group-5-pygef-polars1' and extra == 'group-5-pygef-polars2')" },
+    { name = "sphinx", version = "9.1.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version == '3.12.*' or (extra == 'group-5-pygef-polars1' and extra == 'group-5-pygef-polars2')" },
+    { name = "sphinx", version = "9.2.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.13' or (extra == 'group-5-pygef-polars1' and extra == 'group-5-pygef-polars2')" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/de/f3/aa67467e051df70a6330fe7770894b3e4f09436dea6881ae0b4f3d87cad8/sphinxcontrib-jquery-4.1.tar.gz", hash = "sha256:1620739f04e36a2c779f1a131a2dfd49b2fd07351bf1968ced074365933abc7a", size = 122331, upload-time = "2023-03-14T15:01:01.944Z" }
 wheels = [
@@ -2087,7 +2152,7 @@ version = "0.29.3"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "annotated-doc" },
-    { name = "colorama", marker = "sys_platform == 'win32'" },
+    { name = "colorama", marker = "sys_platform == 'win32' or (extra == 'group-5-pygef-polars1' and extra == 'group-5-pygef-polars2')" },
     { name = "pydantic" },
     { name = "rich" },
     { name = "shellingham" },

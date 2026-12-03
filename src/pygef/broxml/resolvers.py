@@ -8,7 +8,7 @@ from warnings import warn
 import polars as pl
 from lxml import etree
 
-from pygef.common import Location, VerticalDatumClass
+from pygef.common import Location, VerticalDatumClass, read_csv_columns
 from pygef.gef.utils import parse_regex_cast
 
 
@@ -173,34 +173,29 @@ def process_cpt_result(el: etree.Element, **kwargs: dict[Any, Any]) -> pl.DataFr
     delimiter = text_enc.attrib["tokenSeparator"]
     new_line_char = text_enc.attrib["blockSeparator"]
 
-    columns = []
-    selection = []
-
-    i = 0
-    for param in el.find(
-        "./cptcommon:parameters", namespaces=namespaces
-    ).iterchildren():
-        name = param.tag.split("}")[1]
-        if parse_bool(param.text):
-            columns.append(name)
-            # we select the columns by index
-            # this prevents materializing invalid columns
-            selection.append(i)
-        i += 1
+    # we select the columns by index
+    # this prevents materializing invalid columns
+    columns = [
+        (i, param.tag.split("}")[1])
+        for i, param in enumerate(
+            el.find("./cptcommon:parameters", namespaces=namespaces).iterchildren()
+        )
+        if parse_bool(param.text)
+    ]
 
     # we strip the data because there is leading and trailing whitespace.
     data = el.find(f"{prefix}/cptcommon:values", namespaces=namespaces).text.strip()
-    return pl.read_csv(
+    df = read_csv_columns(
         data.encode(),
-        new_columns=columns,
-        columns=selection,
-        has_header=False,
-        schema_overrides=[pl.Float64] * len(columns),
+        columns,
+        infer_schema_length=0,  # read all as String; cast below
         separator=delimiter,
         eol_char=new_line_char,
-        ignore_errors=True,
         null_values="-999999",
-    ).drop_nulls("coneResistance")
+    )
+    return df.select(pl.all().cast(pl.Float64, strict=False)).drop_nulls(
+        "coneResistance"
+    )
 
 
 def parse_gml_location(el: etree.Element, **kwargs: dict[Any, Any]) -> Location:

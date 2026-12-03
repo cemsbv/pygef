@@ -6,7 +6,7 @@ build-backend = "setuptools.build_meta"
 name = "pygef"
 version = "0.14.1"
 description = "Parse soil measurument data."
-dependencies = ["polars>=1,<2", "lxml>=5,<7", "gef-file-to-map>=1,<2", "numpy>2,<3"]
+dependencies = ["polars>=1,<3", "lxml>=5,<7", "gef-file-to-map>=1,<2", "numpy>2,<3"]
 requires-python = ">=3.11,<3.15"
 license = { file = "LICENSE.txt" }
 readme = "README.md"
@@ -64,3 +64,12 @@ module = [
   "contextily.*",
 ]
 ignore_missing_imports = true
+
+[dependency-groups]
+# lock latest polars 1.x and 2.x, to test against (default env: 2.x)
+polars1 = ["polars>=1,<2"]
+polars2 = ["polars>=2,<3"]
+
+[tool.uv]
+# resolve polars1 in its own fork, so it does not pin the default env to 1.x
+conflicts = [[{ group = "polars1" }, { group = "polars2" }]]

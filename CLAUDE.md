@@ -22,6 +22,7 @@ Run tests:
 uv run coverage run -m pytest
 uv run pytest tests/gef/test_gef.py  # single test file
 uv run pytest -k "test_name"         # single test by name
+uv run --group polars1 pytest        # against latest polars 1.x (default env: 2.x)
 ```
 
 Format/lint: via super-linter (Docker); see "Format and lint" in README.md. Linters are not project dependencies. Results land in `super-linter.log` (repo root, gitignored); read it to fix reported errors.
@@ -45,7 +46,8 @@ src/pygef/
   shim.py          # Entry point: read_cpt() and read_bore() dispatch to gef or xml parsers
   cpt.py           # CPTData frozen dataclass + post-processing (frictionRatio, depthOffset)
   bore.py          # BoreData frozen dataclass
-  common.py        # Shared: Location, VerticalDatumClass enum, coordinate helpers
+  common.py        # Shared: Location, VerticalDatumClass enum, coordinate helpers,
+                   # read_csv_columns (read_csv that behaves the same on polars 1 and 2)
   plotting.py      # Optional: plot_cpt() and plot_bore() (requires matplotlib)
   gef/             # GEF file parser
     gef.py         # Low-level GEF header/column parsing
@@ -75,3 +77,4 @@ src/pygef/
 - `tests/xml/` — BRO XML parsing tests  
 - `tests/test_files/` — sample `.gef` files; XML fixtures in subdirectories
 - `tests/test_shim.py` — integration tests for the public API
+- `tests/test_common.py` — shared helpers (`read_csv_columns`)
