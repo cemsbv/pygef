@@ -8,7 +8,7 @@ permissions: read-all
 
 jobs:
   deploy:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     environment:
       name: release
 
@@ -18,17 +18,17 @@ jobs:
 
     steps:
       - uses: actions/checkout@v7
-      - name: Set up Python
+      - name: Install python 3.14
         uses: actions/setup-python@v7
         with:
           python-version: "3.14"
 
       - name: Install dependencies
         run: |
-          pip install setuptools build
+          python -m pip install --upgrade pip uv
 
       - name: Build a binary wheel and a source tarball
-        run: python3 -m build
+        run: uv build --python "3.14"
 
       - name: Store the distribution packages
         uses: actions/upload-artifact@v7

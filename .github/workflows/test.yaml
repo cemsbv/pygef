@@ -15,7 +15,7 @@ permissions: read-all
 jobs:
   test:
     name: Unit test
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     strategy:
       matrix:
         python-version:
@@ -33,23 +33,28 @@ jobs:
 
       - name: Install dependencies
         run: |
-          python -m pip install --upgrade pip setuptools
-          # shellcheck disable=SC2102
-          pip install .[test] .[plot]
+          python -m pip install --upgrade pip uv
+          uv sync --locked --python "${{ matrix.python-version }}" --extra test --extra plot
 
       - name: Test
-        run: coverage run -m pytest
+        # coverage lives in the uv venv, not on PATH, so the coveralls reporter
+        # cannot convert `.coverage` itself; hand it a cobertura XML report
+        run: |
+          uv run --locked coverage run -m pytest
+          uv run --locked coverage xml
 
       - name: Post coverage results
         uses: coverallsapp/github-action@v2
         with:
+          file: coverage.xml
+          format: cobertura
           flag-name: run-${{ matrix.python-version }}
           parallel: true
 
   finish:
     needs: test
     if: ${{ always() }}
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - name: Coveralls Finished
         uses: coverallsapp/github-action@v2
@@ -58,7 +63,7 @@ jobs:
 
   lint:
     name: Formatting check
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7
         with:
@@ -66,7 +71,7 @@ jobs:
           fetch-depth: 0
 
       - name: Lint
-        uses: super-linter/super-linter@v8
+        uses: super-linter/super-linter@v9
         env:
           VALIDATE_ALL_CODEBASE: false
           DEFAULT_BRANCH: master
@@ -115,20 +120,19 @@ jobs:
 
   test_docs:
     name: Test docs
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7
 
-      - name: Install python 3.13
+      - name: Install python 3.14
         uses: actions/setup-python@v7
         with:
-          python-version: "3.13"
+          python-version: "3.14"
 
       - name: Install dependencies
         run: |
-          python -m pip install --upgrade pip setuptools
-          pip install -r requirements.txt
-          pip install .
+          python -m pip install --upgrade pip uv
+          uv sync --locked --python "3.14" --all-extras
 
       - name: Build docs
-        run: sphinx-build -b html docs public
+        run: uv run --locked sphinx-build -b html docs public

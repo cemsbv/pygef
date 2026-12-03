@@ -8,6 +8,7 @@ build/
 dev/
 *html
 .coverage
+coverage.xml
 target/
 Cargo.lock
 public/
@@ -17,6 +18,6 @@ data/
 /.mypy_cache/
 /docs/savefig/
 /.pytest_cache/
-*/super-linter.log
+super-linter.log
 .cemsdev
 .cemsbox
