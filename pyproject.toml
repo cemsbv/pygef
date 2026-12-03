@@ -67,7 +67,7 @@ ignore_missing_imports = true
 
 [dependency-groups]
 # lock latest polars 1.x and 2.x, to test against (default env: 2.x)
-polars1 = ["polars>=1,<2"]
+polars1 = ["polars>=2,<3"]
 polars2 = ["polars>=2,<3"]
 
 [tool.uv]
