@@ -9,6 +9,7 @@
   <title>Installing pygef &mdash; pygef 0.14.1 documentation</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/sphinx_autodoc_typehints.css?v=057ac668" />
       <link rel="stylesheet" type="text/css" href="../_static/plot_directive.css" />
       <link rel="stylesheet" type="text/css" href="../_static/css/index.css?v=6c0e5716" />
 
@@ -119,7 +120,7 @@ and thereby enable additional functionality.</p>
 <div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><span class="gp">In [3]: </span><span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
 
 <span class="gp">In [4]: </span><span class="n">path_cpt</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span>
-<span class="gp">   ...: </span>    <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;DOC_PATH&quot;</span><span class="p">),</span> <span class="s2">&quot;../tests/test_files/cpt_xml/example.xml&quot;</span>
+<span class="gp">   ...: </span>    <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"DOC_PATH"</span><span class="p">),</span> <span class="s2">"../tests/test_files/cpt_xml/example.xml"</span>
 <span class="gp">   ...: </span><span class="p">)</span>
 <span class="gp">   ...: </span>
 
@@ -182,7 +183,7 @@ columns defined in the file.</p>
 <h3>Borehole<a class="headerlink" href="#borehole" title="Link to this heading"></a></h3>
 <p>If we call <code class="code docutils literal notranslate"><span class="pre">BoreData.data</span></code> on a <code class="code docutils literal notranslate"><span class="pre">BoreData</span></code> object we will get something like this:</p>
 <div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><span class="gp">In [9]: </span><span class="n">path_bore</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span>
-<span class="gp">   ...: </span>    <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;DOC_PATH&quot;</span><span class="p">),</span> <span class="s2">&quot;../tests/test_files/bore_xml/DP14+074_MB_KR.xml&quot;</span>
+<span class="gp">   ...: </span>    <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"DOC_PATH"</span><span class="p">),</span> <span class="s2">"../tests/test_files/bore_xml/DP14+074_MB_KR.xml"</span>
 <span class="gp">   ...: </span><span class="p">)</span>
 <span class="gp">   ...: </span>
 
@@ -242,9 +243,9 @@ columns defined in the file.</p>
 <p>If we use the method without arguments on a <code class="code docutils literal notranslate"><span class="pre">cpt</span></code> object we get:</p>
 <div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><span class="gp">In [12]: </span><span class="n">pygef</span><span class="o">.</span><span class="n">plotting</span><span class="o">.</span><span class="n">plot_cpt</span><span class="p">(</span><span class="n">cpt</span><span class="p">,</span> <span class="n">use_offset</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 <span class="gh">Out[12]: </span>
-<span class="go">(&lt;Axes: xlabel=&#39;$q_c$ [MPa]&#39;, ylabel=&#39;depth [m w.r.t. vertical position offset]&#39;&gt;,</span>
-<span class="go"> &lt;Axes: xlabel=&#39;$f_s$ [MPa]&#39;&gt;,</span>
-<span class="go"> &lt;Axes: xlabel=&#39;$R_f$ [%]&#39;&gt;)</span>
+<span class="go">(&lt;Axes: xlabel='$q_c$ [MPa]', ylabel='depth [m w.r.t. vertical position offset]'&gt;,</span>
+<span class="go"> &lt;Axes: xlabel='$f_s$ [MPa]'&gt;,</span>
+<span class="go"> &lt;Axes: xlabel='$R_f$ [%]'&gt;)</span>
 </pre></div>
 </div>
 <img alt="../_images/cpt_plot.png" src="../_images/cpt_plot.png" />
@@ -253,7 +254,7 @@ columns defined in the file.</p>
 <h3>Borehole<a class="headerlink" href="#id2" title="Link to this heading"></a></h3>
 <p>If we use the method without arguments on a <code class="code docutils literal notranslate"><span class="pre">BoreData</span></code> object we get:</p>
 <div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><span class="gp">In [13]: </span><span class="n">pygef</span><span class="o">.</span><span class="n">plotting</span><span class="o">.</span><span class="n">plot_bore</span><span class="p">(</span><span class="n">bore</span><span class="p">)</span>
-<span class="gh">Out[13]: </span><span class="go">&lt;Axes: xlabel=&#39;cumulative soil fraction [-]&#39;, ylabel=&#39;depth [m]&#39;&gt;</span>
+<span class="gh">Out[13]: </span><span class="go">&lt;Axes: xlabel='cumulative soil fraction [-]', ylabel='depth [m]'&gt;</span>
 </pre></div>
 </div>
 <img alt="../_images/bore_plot.png" src="../_images/bore_plot.png" />
@@ -262,7 +263,7 @@ columns defined in the file.</p>
 <h3>Combine Borehole an CPT<a class="headerlink" href="#combine-borehole-an-cpt" title="Link to this heading"></a></h3>
 <div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><span class="go"># parse BRO bhrgt XML</span>
 <span class="gp">In [14]: </span><span class="n">path_bore</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span>
-<span class="gp">   ....: </span>    <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;DOC_PATH&quot;</span><span class="p">),</span> <span class="s2">&quot;../tests/test_files/bore_xml/BHR000000336600.xml&quot;</span>
+<span class="gp">   ....: </span>    <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"DOC_PATH"</span><span class="p">),</span> <span class="s2">"../tests/test_files/bore_xml/BHR000000336600.xml"</span>
 <span class="gp">   ....: </span><span class="p">)</span>
 <span class="gp">   ....: </span>
 
@@ -270,7 +271,7 @@ columns defined in the file.</p>
 
 <span class="go"># parse BRO CPT XML</span>
 <span class="gp">In [16]: </span><span class="n">path_cpt</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span>
-<span class="gp">   ....: </span>    <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;DOC_PATH&quot;</span><span class="p">),</span> <span class="s2">&quot;../tests/test_files/cpt_xml/CPT000000155283.xml&quot;</span>
+<span class="gp">   ....: </span>    <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"DOC_PATH"</span><span class="p">),</span> <span class="s2">"../tests/test_files/cpt_xml/CPT000000155283.xml"</span>
 <span class="gp">   ....: </span><span class="p">)</span>
 <span class="gp">   ....: </span>
 
@@ -279,8 +280,8 @@ columns defined in the file.</p>
 <span class="gp">In [18]: </span><span class="n">pygef</span><span class="o">.</span><span class="n">plotting</span><span class="o">.</span><span class="n">plot_merge</span><span class="p">(</span><span class="n">bore</span><span class="p">,</span> <span class="n">cpt</span><span class="p">)</span>
 <span class="gh">Out[18]: </span>
 <span class="go">(&lt;Figure size 800x1200 with 5 Axes&gt;,</span>
-<span class="go"> [&lt;Axes: xlabel=&#39;$q_c$ [MPa]&#39;, ylabel=&#39;depth [m w.r.t. vertical position offset]&#39;&gt;,</span>
-<span class="go">  &lt;Axes: xlabel=&#39;cumulative soil fraction [-]&#39;&gt;,</span>
+<span class="go"> [&lt;Axes: xlabel='$q_c$ [MPa]', ylabel='depth [m w.r.t. vertical position offset]'&gt;,</span>
+<span class="go">  &lt;Axes: xlabel='cumulative soil fraction [-]'&gt;,</span>
 <span class="go">  &lt;Axes: &gt;])</span>
 </pre></div>
 </div>

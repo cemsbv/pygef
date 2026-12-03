@@ -8,6 +8,7 @@
   <title>pygef.shim &mdash; pygef 0.14.1 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../_static/sphinx_autodoc_typehints.css?v=057ac668" />
       <link rel="stylesheet" type="text/css" href="../../_static/plot_directive.css" />
       <link rel="stylesheet" type="text/css" href="../../_static/css/index.css?v=6c0e5716" />
 
@@ -75,6 +76,7 @@
   <h1>Source code for pygef.shim</h1><div class="highlight"><pre>
 <span></span><span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
 
+<span class="kn">import</span><span class="w"> </span><span class="nn">codecs</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">io</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
@@ -85,28 +87,48 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">pygef.broxml.parse_cpt</span><span class="w"> </span><span class="kn">import</span> <span class="n">read_cpt</span> <span class="k">as</span> <span class="n">read_cpt_xml</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pygef.common</span><span class="w"> </span><span class="kn">import</span> <span class="n">Location</span><span class="p">,</span> <span class="n">VerticalDatumClass</span><span class="p">,</span> <span class="n">convert_coordinate_system_to_gml</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pygef.cpt</span><span class="w"> </span><span class="kn">import</span> <span class="n">CPTData</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pygef.gef.gef</span><span class="w"> </span><span class="kn">import</span> <span class="n">decode_gef</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pygef.gef.parse_bore</span><span class="w"> </span><span class="kn">import</span> <span class="n">_GefBore</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pygef.gef.parse_cpt</span><span class="w"> </span><span class="kn">import</span> <span class="n">_GefCpt</span>
 
-<span class="n">GEF_ID</span> <span class="o">=</span> <span class="s2">&quot;#GEFID&quot;</span>
+<span class="n">GEF_ID</span> <span class="o">=</span> <span class="s2">"#GEFID"</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">is_gef_file</span><span class="p">(</span><span class="n">file</span><span class="p">:</span> <span class="n">io</span><span class="o">.</span><span class="n">BytesIO</span> <span class="o">|</span> <span class="n">Path</span> <span class="o">|</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
-<span class="sd">    gef files start with &#39;#GEFID&#39; so we check the content</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    gef files start with '#GEFID' so we check the content</span>
 <span class="sd">    of the file</span>
-<span class="sd">    &quot;&quot;&quot;</span>
+<span class="sd">    """</span>
+    <span class="n">_raise_if_missing_path</span><span class="p">(</span><span class="n">file</span><span class="p">)</span>
+    <span class="n">head_len</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">codecs</span><span class="o">.</span><span class="n">BOM_UTF8</span><span class="p">)</span> <span class="o">+</span> <span class="nb">len</span><span class="p">(</span><span class="n">GEF_ID</span><span class="p">)</span>
     <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">file</span><span class="p">,</span> <span class="n">io</span><span class="o">.</span><span class="n">BytesIO</span><span class="p">):</span>
         <span class="n">pos</span> <span class="o">=</span> <span class="n">file</span><span class="o">.</span><span class="n">tell</span><span class="p">()</span>
-        <span class="n">is_gef</span> <span class="o">=</span> <span class="n">file</span><span class="o">.</span><span class="n">read</span><span class="p">(</span><span class="mi">6</span><span class="p">)</span><span class="o">.</span><span class="n">decode</span><span class="p">()</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="n">GEF_ID</span><span class="p">)</span>
+        <span class="n">head</span> <span class="o">=</span> <span class="n">file</span><span class="o">.</span><span class="n">read</span><span class="p">(</span><span class="n">head_len</span><span class="p">)</span>
         <span class="n">file</span><span class="o">.</span><span class="n">seek</span><span class="p">(</span><span class="n">pos</span><span class="p">)</span>
-        <span class="k">return</span> <span class="n">is_gef</span>
-    <span class="k">if</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">exists</span><span class="p">(</span><span class="n">file</span><span class="p">):</span>
-        <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">file</span><span class="p">,</span> <span class="n">errors</span><span class="o">=</span><span class="s2">&quot;ignore&quot;</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
-            <span class="k">return</span> <span class="n">f</span><span class="o">.</span><span class="n">read</span><span class="p">(</span><span class="mi">6</span><span class="p">)</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="n">GEF_ID</span><span class="p">)</span>
-    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">file</span><span class="p">,</span> <span class="nb">str</span><span class="p">):</span>
-        <span class="k">return</span> <span class="n">file</span><span class="p">[:</span><span class="mi">6</span><span class="p">]</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="n">GEF_ID</span><span class="p">)</span>
-    <span class="k">raise</span> <span class="ne">FileNotFoundError</span><span class="p">(</span><span class="s2">&quot;Could not find the GEF file.&quot;</span><span class="p">)</span>
+    <span class="k">elif</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">exists</span><span class="p">(</span><span class="n">file</span><span class="p">):</span>
+        <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">file</span><span class="p">,</span> <span class="s2">"rb"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+            <span class="n">head</span> <span class="o">=</span> <span class="n">f</span><span class="o">.</span><span class="n">read</span><span class="p">(</span><span class="n">head_len</span><span class="p">)</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="k">return</span> <span class="nb">str</span><span class="p">(</span><span class="n">file</span><span class="p">)</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="n">GEF_ID</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">head</span><span class="o">.</span><span class="n">removeprefix</span><span class="p">(</span><span class="n">codecs</span><span class="o">.</span><span class="n">BOM_UTF8</span><span class="p">)</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="n">GEF_ID</span><span class="o">.</span><span class="n">encode</span><span class="p">())</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_raise_if_missing_path</span><span class="p">(</span><span class="n">file</span><span class="p">:</span> <span class="n">io</span><span class="o">.</span><span class="n">BytesIO</span> <span class="o">|</span> <span class="n">Path</span> <span class="o">|</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Raise FileNotFoundError for a path that does not exist.</span>
+
+<span class="sd">    A str is taken as file content, not a path, when it spans multiple lines</span>
+<span class="sd">    or (after leading whitespace / BOM) starts like XML ('&lt;') or GEF ('#GEFID').</span>
+<span class="sd">    """</span>
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">file</span><span class="p">,</span> <span class="n">io</span><span class="o">.</span><span class="n">BytesIO</span><span class="p">)</span> <span class="ow">or</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">exists</span><span class="p">(</span><span class="n">file</span><span class="p">):</span>
+        <span class="k">return</span>
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">file</span><span class="p">,</span> <span class="nb">str</span><span class="p">)</span> <span class="ow">and</span> <span class="p">(</span>
+        <span class="s2">"</span><span class="se">\n</span><span class="s2">"</span> <span class="ow">in</span> <span class="n">file</span>
+        <span class="ow">or</span> <span class="s2">"</span><span class="se">\r</span><span class="s2">"</span> <span class="ow">in</span> <span class="n">file</span>
+        <span class="ow">or</span> <span class="n">file</span><span class="o">.</span><span class="n">lstrip</span><span class="p">(</span><span class="s2">"</span><span class="se">\ufeff</span><span class="s2"> </span><span class="se">\t</span><span class="s2">"</span><span class="p">)</span><span class="o">.</span><span class="n">startswith</span><span class="p">((</span><span class="s2">"&lt;"</span><span class="p">,</span> <span class="n">GEF_ID</span><span class="p">))</span>
+    <span class="p">):</span>
+        <span class="k">return</span>
+    <span class="k">raise</span> <span class="ne">FileNotFoundError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Could not find the file: </span><span class="si">{</span><span class="nb">str</span><span class="p">(</span><span class="n">file</span><span class="p">)</span><span class="si">!r}</span><span class="s2">"</span><span class="p">)</span>
 
 
 <div class="viewcode-block" id="read_bore">
@@ -114,21 +136,23 @@
 <span class="k">def</span><span class="w"> </span><span class="nf">read_bore</span><span class="p">(</span>
     <span class="n">file</span><span class="p">:</span> <span class="n">io</span><span class="o">.</span><span class="n">BytesIO</span> <span class="o">|</span> <span class="n">Path</span> <span class="o">|</span> <span class="nb">str</span><span class="p">,</span>
     <span class="n">index</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span>
-    <span class="n">engine</span><span class="p">:</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">&quot;auto&quot;</span><span class="p">,</span> <span class="s2">&quot;gef&quot;</span><span class="p">,</span> <span class="s2">&quot;xml&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="s2">&quot;auto&quot;</span><span class="p">,</span>
+    <span class="n">engine</span><span class="p">:</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">"auto"</span><span class="p">,</span> <span class="s2">"gef"</span><span class="p">,</span> <span class="s2">"xml"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"auto"</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">BoreData</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Parse the bore file. Can either be BytesIO, Path or str</span>
 
 <span class="sd">    :param file: bore file</span>
 <span class="sd">    :param index: only valid for xml files</span>
-<span class="sd">    :param engine: default is &quot;auto&quot;. parsing engine.</span>
+<span class="sd">    :param engine: default is "auto". parsing engine.</span>
 <span class="sd">        Please note that auto engine checks if the files starts with `#GEFID`.</span>
-<span class="sd">    &quot;&quot;&quot;</span>
-    <span class="k">if</span> <span class="n">engine</span> <span class="o">==</span> <span class="s2">&quot;gef&quot;</span> <span class="ow">or</span> <span class="n">is_gef_file</span><span class="p">(</span><span class="n">file</span><span class="p">)</span> <span class="ow">and</span> <span class="n">engine</span> <span class="o">==</span> <span class="s2">&quot;auto&quot;</span><span class="p">:</span>
+<span class="sd">    :raises FileNotFoundError: if file is a path that does not exist</span>
+<span class="sd">    """</span>
+    <span class="n">_raise_if_missing_path</span><span class="p">(</span><span class="n">file</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">engine</span> <span class="o">==</span> <span class="s2">"gef"</span> <span class="ow">or</span> <span class="n">is_gef_file</span><span class="p">(</span><span class="n">file</span><span class="p">)</span> <span class="ow">and</span> <span class="n">engine</span> <span class="o">==</span> <span class="s2">"auto"</span><span class="p">:</span>
         <span class="k">if</span> <span class="n">index</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
-            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">&quot;an index &gt; 0 not supported for GEF files&quot;</span><span class="p">)</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"an index &gt; 0 not supported for GEF files"</span><span class="p">)</span>
         <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">file</span><span class="p">,</span> <span class="n">io</span><span class="o">.</span><span class="n">BytesIO</span><span class="p">):</span>
-            <span class="k">return</span> <span class="n">gef_bore_to_bore_data</span><span class="p">(</span><span class="n">_GefBore</span><span class="p">(</span><span class="n">string</span><span class="o">=</span><span class="n">file</span><span class="o">.</span><span class="n">read</span><span class="p">()</span><span class="o">.</span><span class="n">decode</span><span class="p">()))</span>
+            <span class="k">return</span> <span class="n">gef_bore_to_bore_data</span><span class="p">(</span><span class="n">_GefBore</span><span class="p">(</span><span class="n">string</span><span class="o">=</span><span class="n">decode_gef</span><span class="p">(</span><span class="n">file</span><span class="o">.</span><span class="n">read</span><span class="p">())))</span>
         <span class="k">if</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">exists</span><span class="p">(</span><span class="n">file</span><span class="p">):</span>
             <span class="k">return</span> <span class="n">gef_bore_to_bore_data</span><span class="p">(</span><span class="n">_GefBore</span><span class="p">(</span><span class="n">path</span><span class="o">=</span><span class="n">file</span><span class="p">))</span>
         <span class="k">else</span><span class="p">:</span>
@@ -142,30 +166,31 @@
 <span class="k">def</span><span class="w"> </span><span class="nf">read_cpt</span><span class="p">(</span>
     <span class="n">file</span><span class="p">:</span> <span class="n">io</span><span class="o">.</span><span class="n">BytesIO</span> <span class="o">|</span> <span class="n">Path</span> <span class="o">|</span> <span class="nb">str</span><span class="p">,</span>
     <span class="n">index</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span>
-    <span class="n">engine</span><span class="p">:</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">&quot;auto&quot;</span><span class="p">,</span> <span class="s2">&quot;gef&quot;</span><span class="p">,</span> <span class="s2">&quot;xml&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="s2">&quot;auto&quot;</span><span class="p">,</span>
+    <span class="n">engine</span><span class="p">:</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">"auto"</span><span class="p">,</span> <span class="s2">"gef"</span><span class="p">,</span> <span class="s2">"xml"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"auto"</span><span class="p">,</span>
     <span class="n">replace_column_voids</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
     <span class="n">remove_pre_excavated_rows</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">CPTData</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Parse the cpt file. Can either be BytesIO, Path or str</span>
 
-<span class="sd">    :param file: bore file</span>
+<span class="sd">    :param file: cpt file</span>
 <span class="sd">    :param index: only valid for xml files</span>
-<span class="sd">    :param engine: default is &quot;auto&quot;. parsing engine.</span>
+<span class="sd">    :param engine: default is "auto". parsing engine.</span>
 <span class="sd">        Please note that auto engine checks if the files starts with `#GEFID`.</span>
 <span class="sd">    :param replace_column_voids: default True. How to handle rows with void values.</span>
 <span class="sd">        If true, replace void values with nulls or interpolate; else retain value.</span>
 <span class="sd">    :param remove_pre_excavated_rows: default True. How to handle pre-excavated row values.</span>
 <span class="sd">        If true, drop rows above pre-excavated depth; else retain.</span>
-<span class="sd">    &quot;&quot;&quot;</span>
-
-    <span class="k">if</span> <span class="n">engine</span> <span class="o">==</span> <span class="s2">&quot;gef&quot;</span> <span class="ow">or</span> <span class="n">is_gef_file</span><span class="p">(</span><span class="n">file</span><span class="p">)</span> <span class="ow">and</span> <span class="n">engine</span> <span class="o">==</span> <span class="s2">&quot;auto&quot;</span><span class="p">:</span>
+<span class="sd">    :raises FileNotFoundError: if file is a path that does not exist</span>
+<span class="sd">    """</span>
+    <span class="n">_raise_if_missing_path</span><span class="p">(</span><span class="n">file</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">engine</span> <span class="o">==</span> <span class="s2">"gef"</span> <span class="ow">or</span> <span class="n">is_gef_file</span><span class="p">(</span><span class="n">file</span><span class="p">)</span> <span class="ow">and</span> <span class="n">engine</span> <span class="o">==</span> <span class="s2">"auto"</span><span class="p">:</span>
         <span class="k">if</span> <span class="n">index</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
-            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">&quot;an index &gt; 0 not supported for GEF files&quot;</span><span class="p">)</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"an index &gt; 0 not supported for GEF files"</span><span class="p">)</span>
         <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">file</span><span class="p">,</span> <span class="n">io</span><span class="o">.</span><span class="n">BytesIO</span><span class="p">):</span>
             <span class="k">return</span> <span class="n">gef_cpt_to_cpt_data</span><span class="p">(</span>
                 <span class="n">_GefCpt</span><span class="p">(</span>
-                    <span class="n">string</span><span class="o">=</span><span class="n">file</span><span class="o">.</span><span class="n">read</span><span class="p">()</span><span class="o">.</span><span class="n">decode</span><span class="p">(),</span>
+                    <span class="n">string</span><span class="o">=</span><span class="n">decode_gef</span><span class="p">(</span><span class="n">file</span><span class="o">.</span><span class="n">read</span><span class="p">()),</span>
                     <span class="n">replace_column_voids</span><span class="o">=</span><span class="n">replace_column_voids</span><span class="p">,</span>
                     <span class="n">remove_pre_excavated_rows</span><span class="o">=</span><span class="n">remove_pre_excavated_rows</span><span class="p">,</span>
                 <span class="p">)</span>
@@ -192,97 +217,97 @@
 
 <span class="k">def</span><span class="w"> </span><span class="nf">convert_height_system_to_vertical_datum</span><span class="p">(</span><span class="n">height_system</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
     <span class="k">if</span> <span class="n">height_system</span> <span class="o">==</span> <span class="mf">31000.0</span><span class="p">:</span>
-        <span class="k">return</span> <span class="s2">&quot;nap&quot;</span>
+        <span class="k">return</span> <span class="s2">"nap"</span>
     <span class="k">else</span><span class="p">:</span>
-        <span class="k">return</span> <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="nb">int</span><span class="p">(</span><span class="n">height_system</span><span class="p">)</span><span class="si">:</span><span class="s2">05d</span><span class="si">}</span><span class="s2">&quot;</span>
+        <span class="k">return</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">int</span><span class="p">(</span><span class="n">height_system</span><span class="p">)</span><span class="si">:</span><span class="s2">05d</span><span class="si">}</span><span class="s2">"</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">gef_cpt_to_cpt_data</span><span class="p">(</span><span class="n">gef_cpt</span><span class="p">:</span> <span class="n">_GefCpt</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">CPTData</span><span class="p">:</span>
     <span class="n">kwargs</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
 
-    <span class="n">kwargs</span><span class="p">[</span><span class="s2">&quot;delivered_location&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="n">Location</span><span class="p">(</span>
+    <span class="n">kwargs</span><span class="p">[</span><span class="s2">"delivered_location"</span><span class="p">]</span> <span class="o">=</span> <span class="n">Location</span><span class="p">(</span>
         <span class="c1"># all gef files are RD new</span>
         <span class="n">srs_name</span><span class="o">=</span><span class="n">convert_coordinate_system_to_gml</span><span class="p">(</span><span class="n">gef_cpt</span><span class="o">.</span><span class="n">coordinate_system</span><span class="p">),</span>
         <span class="n">x</span><span class="o">=</span><span class="n">gef_cpt</span><span class="o">.</span><span class="n">x</span><span class="p">,</span>
         <span class="n">y</span><span class="o">=</span><span class="n">gef_cpt</span><span class="o">.</span><span class="n">y</span><span class="p">,</span>
     <span class="p">)</span>
-    <span class="n">kwargs</span><span class="p">[</span><span class="s2">&quot;standardized_location&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
-    <span class="n">kwargs</span><span class="p">[</span><span class="s2">&quot;bro_id&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
-    <span class="n">kwargs</span><span class="p">[</span><span class="s2">&quot;alias&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="n">gef_cpt</span><span class="o">.</span><span class="n">test_id</span>
-    <span class="n">kwargs</span><span class="p">[</span><span class="s2">&quot;data&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="n">gef_cpt</span><span class="o">.</span><span class="n">df</span>
-    <span class="n">kwargs</span><span class="p">[</span><span class="s2">&quot;column_void_mapping&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="n">gef_cpt</span><span class="o">.</span><span class="n">columns_info</span><span class="o">.</span><span class="n">description_to_void_mapping</span>
-    <span class="n">kwargs</span><span class="p">[</span><span class="s2">&quot;raw_headers&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="n">gef_cpt</span><span class="o">.</span><span class="n">_headers</span>
-    <span class="n">kwargs</span><span class="p">[</span><span class="s2">&quot;research_report_date&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="n">gef_cpt</span><span class="o">.</span><span class="n">file_date</span>
-    <span class="n">kwargs</span><span class="p">[</span><span class="s2">&quot;cpt_standard&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
-    <span class="n">kwargs</span><span class="p">[</span><span class="s2">&quot;groundwater_level&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="n">gef_cpt</span><span class="o">.</span><span class="n">groundwater_level</span>
-    <span class="n">kwargs</span><span class="p">[</span><span class="s2">&quot;dissipationtest_performed&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
-    <span class="n">kwargs</span><span class="p">[</span><span class="s2">&quot;quality_class&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="n">gef_cpt</span><span class="o">.</span><span class="n">cpt_class</span>
-    <span class="n">kwargs</span><span class="p">[</span><span class="s2">&quot;predrilled_depth&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="n">gef_cpt</span><span class="o">.</span><span class="n">pre_excavated_depth</span>
-    <span class="n">kwargs</span><span class="p">[</span><span class="s2">&quot;final_depth&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="n">gef_cpt</span><span class="o">.</span><span class="n">end_depth_of_penetration_test</span>
-    <span class="n">kwargs</span><span class="p">[</span><span class="s2">&quot;cpt_description&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="s2">&quot;&quot;</span>
-    <span class="n">kwargs</span><span class="p">[</span><span class="s2">&quot;cpt_type&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="n">gef_cpt</span><span class="o">.</span><span class="n">type_of_cone_penetration_test</span>
-    <span class="n">kwargs</span><span class="p">[</span><span class="s2">&quot;cone_surface_area&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="n">gef_cpt</span><span class="o">.</span><span class="n">nom_surface_area_cone_tip</span>
-    <span class="n">kwargs</span><span class="p">[</span><span class="s2">&quot;cone_diameter&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
-    <span class="n">kwargs</span><span class="p">[</span><span class="s2">&quot;cone_surface_quotient&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="n">gef_cpt</span><span class="o">.</span><span class="n">net_surface_area_quotient_of_the_cone_tip</span>
-    <span class="n">kwargs</span><span class="p">[</span><span class="s2">&quot;cone_to_friction_sleeve_distance&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span>
+    <span class="n">kwargs</span><span class="p">[</span><span class="s2">"standardized_location"</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="n">kwargs</span><span class="p">[</span><span class="s2">"bro_id"</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="n">kwargs</span><span class="p">[</span><span class="s2">"alias"</span><span class="p">]</span> <span class="o">=</span> <span class="n">gef_cpt</span><span class="o">.</span><span class="n">test_id</span>
+    <span class="n">kwargs</span><span class="p">[</span><span class="s2">"data"</span><span class="p">]</span> <span class="o">=</span> <span class="n">gef_cpt</span><span class="o">.</span><span class="n">df</span>
+    <span class="n">kwargs</span><span class="p">[</span><span class="s2">"column_void_mapping"</span><span class="p">]</span> <span class="o">=</span> <span class="n">gef_cpt</span><span class="o">.</span><span class="n">columns_info</span><span class="o">.</span><span class="n">description_to_void_mapping</span>
+    <span class="n">kwargs</span><span class="p">[</span><span class="s2">"raw_headers"</span><span class="p">]</span> <span class="o">=</span> <span class="n">gef_cpt</span><span class="o">.</span><span class="n">_headers</span>
+    <span class="n">kwargs</span><span class="p">[</span><span class="s2">"research_report_date"</span><span class="p">]</span> <span class="o">=</span> <span class="n">gef_cpt</span><span class="o">.</span><span class="n">file_date</span>
+    <span class="n">kwargs</span><span class="p">[</span><span class="s2">"cpt_standard"</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="n">kwargs</span><span class="p">[</span><span class="s2">"groundwater_level"</span><span class="p">]</span> <span class="o">=</span> <span class="n">gef_cpt</span><span class="o">.</span><span class="n">groundwater_level</span>
+    <span class="n">kwargs</span><span class="p">[</span><span class="s2">"dissipationtest_performed"</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="n">kwargs</span><span class="p">[</span><span class="s2">"quality_class"</span><span class="p">]</span> <span class="o">=</span> <span class="n">gef_cpt</span><span class="o">.</span><span class="n">cpt_class</span>
+    <span class="n">kwargs</span><span class="p">[</span><span class="s2">"predrilled_depth"</span><span class="p">]</span> <span class="o">=</span> <span class="n">gef_cpt</span><span class="o">.</span><span class="n">pre_excavated_depth</span>
+    <span class="n">kwargs</span><span class="p">[</span><span class="s2">"final_depth"</span><span class="p">]</span> <span class="o">=</span> <span class="n">gef_cpt</span><span class="o">.</span><span class="n">end_depth_of_penetration_test</span>
+    <span class="n">kwargs</span><span class="p">[</span><span class="s2">"cpt_description"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">""</span>
+    <span class="n">kwargs</span><span class="p">[</span><span class="s2">"cpt_type"</span><span class="p">]</span> <span class="o">=</span> <span class="n">gef_cpt</span><span class="o">.</span><span class="n">type_of_cone_penetration_test</span>
+    <span class="n">kwargs</span><span class="p">[</span><span class="s2">"cone_surface_area"</span><span class="p">]</span> <span class="o">=</span> <span class="n">gef_cpt</span><span class="o">.</span><span class="n">nom_surface_area_cone_tip</span>
+    <span class="n">kwargs</span><span class="p">[</span><span class="s2">"cone_diameter"</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="n">kwargs</span><span class="p">[</span><span class="s2">"cone_surface_quotient"</span><span class="p">]</span> <span class="o">=</span> <span class="n">gef_cpt</span><span class="o">.</span><span class="n">net_surface_area_quotient_of_the_cone_tip</span>
+    <span class="n">kwargs</span><span class="p">[</span><span class="s2">"cone_to_friction_sleeve_distance"</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span>
         <span class="n">gef_cpt</span><span class="o">.</span><span class="n">distance_between_cone_and_centre_of_friction_casing</span>
     <span class="p">)</span>
-    <span class="n">kwargs</span><span class="p">[</span><span class="s2">&quot;cone_to_friction_sleeve_surface_area&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
-    <span class="n">kwargs</span><span class="p">[</span><span class="s2">&quot;cone_to_friction_sleeve_surface_quotient&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span>
+    <span class="n">kwargs</span><span class="p">[</span><span class="s2">"cone_to_friction_sleeve_surface_area"</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="n">kwargs</span><span class="p">[</span><span class="s2">"cone_to_friction_sleeve_surface_quotient"</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span>
         <span class="n">gef_cpt</span><span class="o">.</span><span class="n">net_surface_area_quotient_of_the_friction_casing</span>
     <span class="p">)</span>
 
-    <span class="n">kwargs</span><span class="p">[</span><span class="s2">&quot;zlm_cone_resistance_before&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span>
+    <span class="n">kwargs</span><span class="p">[</span><span class="s2">"zlm_cone_resistance_before"</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span>
         <span class="n">gef_cpt</span><span class="o">.</span><span class="n">zero_measurement_cone_before_penetration_test</span>
     <span class="p">)</span>
-    <span class="n">kwargs</span><span class="p">[</span><span class="s2">&quot;zlm_cone_resistance_after&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span>
+    <span class="n">kwargs</span><span class="p">[</span><span class="s2">"zlm_cone_resistance_after"</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span>
         <span class="n">gef_cpt</span><span class="o">.</span><span class="n">zero_measurement_cone_after_penetration_test</span>
     <span class="p">)</span>
-    <span class="n">kwargs</span><span class="p">[</span><span class="s2">&quot;zlm_inclination_ew_before&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span>
+    <span class="n">kwargs</span><span class="p">[</span><span class="s2">"zlm_inclination_ew_before"</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span>
         <span class="n">gef_cpt</span><span class="o">.</span><span class="n">zero_measurement_inclination_ew_before_penetration_test</span>
     <span class="p">)</span>
-    <span class="n">kwargs</span><span class="p">[</span><span class="s2">&quot;zlm_inclination_ew_after&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span>
+    <span class="n">kwargs</span><span class="p">[</span><span class="s2">"zlm_inclination_ew_after"</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span>
         <span class="n">gef_cpt</span><span class="o">.</span><span class="n">zero_measurement_inclination_ew_after_penetration_test</span>
     <span class="p">)</span>
-    <span class="n">kwargs</span><span class="p">[</span><span class="s2">&quot;zlm_inclination_ns_before&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span>
+    <span class="n">kwargs</span><span class="p">[</span><span class="s2">"zlm_inclination_ns_before"</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span>
         <span class="n">gef_cpt</span><span class="o">.</span><span class="n">zero_measurement_inclination_ns_before_penetration_test</span>
     <span class="p">)</span>
-    <span class="n">kwargs</span><span class="p">[</span><span class="s2">&quot;zlm_inclination_ns_after&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span>
+    <span class="n">kwargs</span><span class="p">[</span><span class="s2">"zlm_inclination_ns_after"</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span>
         <span class="n">gef_cpt</span><span class="o">.</span><span class="n">zero_measurement_inclination_ns_after_penetration_test</span>
     <span class="p">)</span>
-    <span class="n">kwargs</span><span class="p">[</span><span class="s2">&quot;zlm_inclination_resultant_before&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
-    <span class="n">kwargs</span><span class="p">[</span><span class="s2">&quot;zlm_inclination_resultant_after&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
-    <span class="n">kwargs</span><span class="p">[</span><span class="s2">&quot;zlm_local_friction_before&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span>
+    <span class="n">kwargs</span><span class="p">[</span><span class="s2">"zlm_inclination_resultant_before"</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="n">kwargs</span><span class="p">[</span><span class="s2">"zlm_inclination_resultant_after"</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="n">kwargs</span><span class="p">[</span><span class="s2">"zlm_local_friction_before"</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span>
         <span class="n">gef_cpt</span><span class="o">.</span><span class="n">zero_measurement_friction_before_penetration_test</span>
     <span class="p">)</span>
-    <span class="n">kwargs</span><span class="p">[</span><span class="s2">&quot;zlm_local_friction_after&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span>
+    <span class="n">kwargs</span><span class="p">[</span><span class="s2">"zlm_local_friction_after"</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span>
         <span class="n">gef_cpt</span><span class="o">.</span><span class="n">zero_measurement_friction_after_penetration_test</span>
     <span class="p">)</span>
-    <span class="n">kwargs</span><span class="p">[</span><span class="s2">&quot;zlm_pore_pressure_u1_before&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span>
+    <span class="n">kwargs</span><span class="p">[</span><span class="s2">"zlm_pore_pressure_u1_before"</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span>
         <span class="n">gef_cpt</span><span class="o">.</span><span class="n">zero_measurement_ppt_u1_before_penetration_test</span>
     <span class="p">)</span>
-    <span class="n">kwargs</span><span class="p">[</span><span class="s2">&quot;zlm_pore_pressure_u2_before&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span>
+    <span class="n">kwargs</span><span class="p">[</span><span class="s2">"zlm_pore_pressure_u2_before"</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span>
         <span class="n">gef_cpt</span><span class="o">.</span><span class="n">zero_measurement_ppt_u2_before_penetration_test</span>
     <span class="p">)</span>
-    <span class="n">kwargs</span><span class="p">[</span><span class="s2">&quot;zlm_pore_pressure_u3_before&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span>
+    <span class="n">kwargs</span><span class="p">[</span><span class="s2">"zlm_pore_pressure_u3_before"</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span>
         <span class="n">gef_cpt</span><span class="o">.</span><span class="n">zero_measurement_ppt_u3_before_penetration_test</span>
     <span class="p">)</span>
-    <span class="n">kwargs</span><span class="p">[</span><span class="s2">&quot;zlm_pore_pressure_u1_after&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span>
+    <span class="n">kwargs</span><span class="p">[</span><span class="s2">"zlm_pore_pressure_u1_after"</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span>
         <span class="n">gef_cpt</span><span class="o">.</span><span class="n">zero_measurement_ppt_u1_after_penetration_test</span>
     <span class="p">)</span>
-    <span class="n">kwargs</span><span class="p">[</span><span class="s2">&quot;zlm_pore_pressure_u2_after&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span>
+    <span class="n">kwargs</span><span class="p">[</span><span class="s2">"zlm_pore_pressure_u2_after"</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span>
         <span class="n">gef_cpt</span><span class="o">.</span><span class="n">zero_measurement_ppt_u2_after_penetration_test</span>
     <span class="p">)</span>
-    <span class="n">kwargs</span><span class="p">[</span><span class="s2">&quot;zlm_pore_pressure_u3_after&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span>
+    <span class="n">kwargs</span><span class="p">[</span><span class="s2">"zlm_pore_pressure_u3_after"</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span>
         <span class="n">gef_cpt</span><span class="o">.</span><span class="n">zero_measurement_ppt_u3_after_penetration_test</span>
     <span class="p">)</span>
-    <span class="n">kwargs</span><span class="p">[</span><span class="s2">&quot;delivered_vertical_position_offset&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="n">gef_cpt</span><span class="o">.</span><span class="n">zid</span>
-    <span class="n">kwargs</span><span class="p">[</span><span class="s2">&quot;delivered_vertical_position_datum&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="n">VerticalDatumClass</span><span class="p">(</span>
-        <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="nb">int</span><span class="p">(</span><span class="n">gef_cpt</span><span class="o">.</span><span class="n">height_system</span><span class="p">)</span><span class="si">:</span><span class="s2">05d</span><span class="si">}</span><span class="s2">&quot;</span>
+    <span class="n">kwargs</span><span class="p">[</span><span class="s2">"delivered_vertical_position_offset"</span><span class="p">]</span> <span class="o">=</span> <span class="n">gef_cpt</span><span class="o">.</span><span class="n">zid</span>
+    <span class="n">kwargs</span><span class="p">[</span><span class="s2">"delivered_vertical_position_datum"</span><span class="p">]</span> <span class="o">=</span> <span class="n">VerticalDatumClass</span><span class="p">(</span>
+        <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">int</span><span class="p">(</span><span class="n">gef_cpt</span><span class="o">.</span><span class="n">height_system</span><span class="p">)</span><span class="si">:</span><span class="s2">05d</span><span class="si">}</span><span class="s2">"</span>
     <span class="p">)</span>
 
     <span class="c1"># TODO! parse measurementtext 9 in gef?</span>
-    <span class="n">kwargs</span><span class="p">[</span><span class="s2">&quot;delivered_vertical_position_reference_point&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="s2">&quot;unknown&quot;</span>
+    <span class="n">kwargs</span><span class="p">[</span><span class="s2">"delivered_vertical_position_reference_point"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"unknown"</span>
 
     <span class="k">return</span> <span class="n">CPTData</span><span class="p">(</span><span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
 
@@ -290,26 +315,26 @@
 <span class="k">def</span><span class="w"> </span><span class="nf">gef_bore_to_bore_data</span><span class="p">(</span><span class="n">gef_bore</span><span class="p">:</span> <span class="n">_GefBore</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">BoreData</span><span class="p">:</span>
     <span class="n">kwargs</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
 
-    <span class="n">kwargs</span><span class="p">[</span><span class="s2">&quot;delivered_location&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="n">Location</span><span class="p">(</span>
+    <span class="n">kwargs</span><span class="p">[</span><span class="s2">"delivered_location"</span><span class="p">]</span> <span class="o">=</span> <span class="n">Location</span><span class="p">(</span>
         <span class="c1"># all gef files are RD new</span>
         <span class="n">srs_name</span><span class="o">=</span><span class="n">convert_coordinate_system_to_gml</span><span class="p">(</span><span class="n">gef_bore</span><span class="o">.</span><span class="n">coordinate_system</span><span class="p">),</span>
         <span class="n">x</span><span class="o">=</span><span class="n">gef_bore</span><span class="o">.</span><span class="n">x</span><span class="p">,</span>
         <span class="n">y</span><span class="o">=</span><span class="n">gef_bore</span><span class="o">.</span><span class="n">y</span><span class="p">,</span>
     <span class="p">)</span>
-    <span class="n">kwargs</span><span class="p">[</span><span class="s2">&quot;standardized_location&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
-    <span class="n">kwargs</span><span class="p">[</span><span class="s2">&quot;bro_id&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
-    <span class="n">kwargs</span><span class="p">[</span><span class="s2">&quot;alias&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="n">gef_bore</span><span class="o">.</span><span class="n">test_id</span>
-    <span class="n">kwargs</span><span class="p">[</span><span class="s2">&quot;groundwater_level&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
-    <span class="n">kwargs</span><span class="p">[</span><span class="s2">&quot;research_report_date&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="n">gef_bore</span><span class="o">.</span><span class="n">file_date</span>
-    <span class="n">kwargs</span><span class="p">[</span><span class="s2">&quot;description_procedure&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="s2">&quot;unknown&quot;</span>
-    <span class="n">kwargs</span><span class="p">[</span><span class="s2">&quot;delivered_vertical_position_offset&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="n">gef_bore</span><span class="o">.</span><span class="n">zid</span>
-    <span class="n">kwargs</span><span class="p">[</span><span class="s2">&quot;delivered_vertical_position_datum&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="s2">&quot;unknown&quot;</span>
-    <span class="n">kwargs</span><span class="p">[</span><span class="s2">&quot;delivered_vertical_position_reference_point&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="s2">&quot;unknown&quot;</span>
-    <span class="n">kwargs</span><span class="p">[</span><span class="s2">&quot;bore_rock_reached&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
-    <span class="n">kwargs</span><span class="p">[</span><span class="s2">&quot;final_bore_depth&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
-    <span class="n">kwargs</span><span class="p">[</span><span class="s2">&quot;final_sample_depth&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
-    <span class="n">kwargs</span><span class="p">[</span><span class="s2">&quot;bore_hole_completed&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
-    <span class="n">kwargs</span><span class="p">[</span><span class="s2">&quot;data&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="n">gef_bore</span><span class="o">.</span><span class="n">df</span>
+    <span class="n">kwargs</span><span class="p">[</span><span class="s2">"standardized_location"</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="n">kwargs</span><span class="p">[</span><span class="s2">"bro_id"</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="n">kwargs</span><span class="p">[</span><span class="s2">"alias"</span><span class="p">]</span> <span class="o">=</span> <span class="n">gef_bore</span><span class="o">.</span><span class="n">test_id</span>
+    <span class="n">kwargs</span><span class="p">[</span><span class="s2">"groundwater_level"</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="n">kwargs</span><span class="p">[</span><span class="s2">"research_report_date"</span><span class="p">]</span> <span class="o">=</span> <span class="n">gef_bore</span><span class="o">.</span><span class="n">file_date</span>
+    <span class="n">kwargs</span><span class="p">[</span><span class="s2">"description_procedure"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"unknown"</span>
+    <span class="n">kwargs</span><span class="p">[</span><span class="s2">"delivered_vertical_position_offset"</span><span class="p">]</span> <span class="o">=</span> <span class="n">gef_bore</span><span class="o">.</span><span class="n">zid</span>
+    <span class="n">kwargs</span><span class="p">[</span><span class="s2">"delivered_vertical_position_datum"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"unknown"</span>
+    <span class="n">kwargs</span><span class="p">[</span><span class="s2">"delivered_vertical_position_reference_point"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"unknown"</span>
+    <span class="n">kwargs</span><span class="p">[</span><span class="s2">"bore_rock_reached"</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="n">kwargs</span><span class="p">[</span><span class="s2">"final_bore_depth"</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="n">kwargs</span><span class="p">[</span><span class="s2">"final_sample_depth"</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="n">kwargs</span><span class="p">[</span><span class="s2">"bore_hole_completed"</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="n">kwargs</span><span class="p">[</span><span class="s2">"data"</span><span class="p">]</span> <span class="o">=</span> <span class="n">gef_bore</span><span class="o">.</span><span class="n">df</span>
     <span class="k">return</span> <span class="n">BoreData</span><span class="p">(</span><span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
 </pre></div>
 
