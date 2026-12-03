@@ -15,6 +15,19 @@ from pygef.gef import utils
 logger = logging.getLogger(__name__)
 
 
+def decode_gef(content: bytes) -> str:
+    """
+    Decode GEF file content: UTF-8 (BOM stripped) if valid, else cp1252
+    (common for Dutch legacy GEF files). The whole file is decoded with one
+    encoding, so a mostly UTF-8 file with a stray cp1252 byte becomes cp1252.
+    The few bytes undefined in cp1252 are replaced.
+    """
+    try:
+        return content.decode("utf-8-sig")
+    except UnicodeDecodeError:
+        return content.decode("cp1252", errors="replace")
+
+
 class _Gef:
     """
     The gef parser is built following the conventional format described in:
@@ -41,8 +54,8 @@ class _Gef:
         self.pre_excavated_depth = None
 
         if string is None:
-            with open(path, encoding="utf-8", errors="ignore") as f:
-                string = f.read()
+            with open(path, "rb") as f:
+                string = decode_gef(f.read())
 
         self.s = string
 

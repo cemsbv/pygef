@@ -1,11 +1,14 @@
 from datetime import datetime
+from io import BytesIO
+from pathlib import Path
 
 import pytest
 from lxml.etree import XMLSyntaxError
 
-from pygef import read_cpt
+from pygef import read_bore, read_cpt
 from pygef.common import Location, VerticalDatumClass
 from pygef.cpt import CPTData
+from pygef.shim import _raise_if_missing_path, is_gef_file
 
 
 def test_engine(cpt_gef_1) -> None:
@@ -154,8 +157,8 @@ def test_gef_to_cpt_data(_type, cpt_gef_1, cpt_gef_1_bytes, cpt_gef_1_string) ->
             "MEASUREMENTVAR": [
                 ["1", "1000", "mm2", "nom. oppervlak conuspunt"],
                 ["2", "15000", "mm2", "oppervlakte kleefmantel"],
-                ["3", "0.80", "-", "netto oppervlakte cofficint van de conuspunt"],
-                ["4", "1.0", "-", "oppervlaktequotint kleefmantel"],
+                ["3", "0.80", "-", "netto oppervlakte coëfficiënt van de conuspunt"],
+                ["4", "1.0", "-", "oppervlaktequotiënt kleefmantel"],
                 ["5", "80", "mm", "afstand tussen conuspunt en hart kleefmantel"],
                 ["8", "1", "-", "Waterspanningsopnemer u2 aanwezig"],
                 ["12", "4", "-", "sondeermethode"],
@@ -185,3 +188,74 @@ def test_gef_to_cpt_data(_type, cpt_gef_1, cpt_gef_1_bytes, cpt_gef_1_string) ->
             "ZID": [["31000", "-0.09", "0.05"]],
         },
     }
+
+
+@pytest.mark.parametrize("_type", ["string", "path", "byte"])
+@pytest.mark.parametrize(
+    "fixture, reader", [("cpt_xml", read_cpt), ("bore_xml_v2", read_bore)]
+)
+def test_xml_input_types(_type, fixture, reader, request) -> None:
+    path = request.getfixturevalue(fixture)
+    _format = {
+        "string": Path(path).read_text(encoding="utf-8"),
+        "path": path,
+        "byte": BytesIO(Path(path).read_bytes()),
+    }
+
+    result, expected = reader(_format[_type]), reader(path)
+    assert result.attributes() == expected.attributes()
+    assert result.data.equals(expected.data)
+
+
+def _gef_content(cpt_gef_1: str, encoding: str) -> bytes:
+    # cpt.gef itself is cp1252 (coëfficiënt); re-encode the whole file
+    return (
+        Path(cpt_gef_1)
+        .read_text(encoding="cp1252")
+        .replace("#COMPANYID", "#COMMENT= 20°C\n#COMPANYID", 1)
+        .encode(encoding)
+    )
+
+
+@pytest.mark.parametrize("_type", ["path", "byte"])
+@pytest.mark.parametrize("encoding", ["utf-8", "utf-8-sig", "cp1252"])
+def test_gef_encoding(_type, encoding, cpt_gef_1, tmp_path) -> None:
+    # a degree sign survives utf-8 (with or without BOM) and cp1252 (fallback)
+    content = _gef_content(cpt_gef_1, encoding)
+    path = tmp_path / "cpt.gef"
+    path.write_bytes(content)
+    _format: dict[str, BytesIO | str] = {"path": str(path), "byte": BytesIO(content)}
+
+    result, expected = read_cpt(_format[_type]), read_cpt(cpt_gef_1)
+    assert result.raw_headers["COMMENT"][0] == ["20°C"]
+    assert ["3", "0.80", "-", "netto oppervlakte coëfficiënt van de conuspunt"] in (
+        result.raw_headers["MEASUREMENTVAR"]
+    )
+    assert result.data.equals(expected.data)
+
+
+@pytest.mark.parametrize("reader", [read_cpt, read_bore])
+@pytest.mark.parametrize("engine", ["auto", "gef", "xml"])
+@pytest.mark.parametrize("path", ["does/not/exist", Path("does/not/exist")])
+def test_missing_file(reader, engine, path) -> None:
+    with pytest.raises(FileNotFoundError, match="Could not find the file"):
+        reader(path, engine=engine)
+
+
+@pytest.mark.parametrize(
+    "content",
+    [
+        "<a/>",
+        " \ufeff<a/>",
+        "#GEFID= 1, 1, 0\n#EOH=\n",
+        "#GEFID= 1, 1, 0\r#EOH=\r",
+        "#GEFID= 1, 1, 0",
+    ],
+)
+def test_content_string_is_not_a_path(content) -> None:
+    _raise_if_missing_path(content)
+
+
+def test_is_gef_file_missing_path() -> None:
+    with pytest.raises(FileNotFoundError, match="Could not find the file"):
+        is_gef_file(Path("does/not/exist"))

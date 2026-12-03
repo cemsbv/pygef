@@ -1,15 +1,12 @@
 from __future__ import annotations
 
 import io
-import os
 import re
 from pathlib import Path
 
-from lxml import etree
-
 from pygef.bore import BoreData
 from pygef.broxml import resolvers
-from pygef.broxml.xml_parser import BaseParser, read_xml
+from pygef.broxml.xml_parser import parse_xml_root, read_xml
 
 # maps keyword argument to:
 # xpath: query passed to elementree.find
@@ -135,10 +132,7 @@ BORE_ATTRIBS_V2 = {
 
 
 def read_bore(file: io.BytesIO | Path | str) -> list[BoreData]:
-    if isinstance(file, str) and not os.path.exists(file):
-        root = etree.fromstring(file, parser=BaseParser).getroot()
-    else:
-        root = etree.parse(file, parser=BaseParser).getroot()
+    root = parse_xml_root(file)
     match = re.compile(r"xsd/.*/(\d\.\d)")
     matched = match.search(root.nsmap["bhrgtcom"])
 

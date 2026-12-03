@@ -1,5 +1,8 @@
 from __future__ import annotations
 
+import io
+import os
+from pathlib import Path
 from typing import Any, Callable, TypeVar, cast
 
 from lxml import etree
@@ -9,7 +12,23 @@ from pygef.cpt import CPTData
 
 T = TypeVar("T", CPTData, BoreData)
 
-BaseParser = etree.XMLParser(resolve_entities=False, dtd_validation=False)
+_PARSER_OPTIONS: dict[str, Any] = dict(resolve_entities=False, dtd_validation=False)
+BaseParser = etree.XMLParser(**_PARSER_OPTIONS)
+# for already decoded str content: encoded as utf-8, overriding the declaration
+Utf8Parser = etree.XMLParser(**_PARSER_OPTIONS, encoding="utf-8")
+
+
+def parse_xml_root(file: io.BytesIO | Path | str) -> etree.Element:
+    """
+    Parse the XML root element from a file path, BytesIO or XML content string.
+
+    A content string is encoded to utf-8 bytes first (lxml refuses str input
+    that carries an XML encoding declaration) and parsed as utf-8, ignoring
+    whatever encoding the declaration states.
+    """
+    if isinstance(file, str) and not os.path.exists(file):
+        return etree.fromstring(file.encode("utf-8"), parser=Utf8Parser)
+    return etree.parse(file, parser=BaseParser).getroot()
 
 
 def read_xml(
