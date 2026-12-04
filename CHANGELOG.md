@@ -2,6 +2,17 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.14.2] - 2026-12-04
+
+### Bug Fixes
+- *Deps*: Update dependency coveralls to v4
+
+### Miscellaneous Tasks
+
+- *Deps*:
+    - Allow polars 2 (#486)
+    - Move to uv.lock and super-linter v9 (#485)
+
 ## [0.14.1] - 2026-07-03
 
 ### Bug Fixes
@@ -10,8 +21,8 @@ All notable changes to this project will be documented in this file.
 ### Miscellaneous Tasks
 - Disable codespell validation in super-linter
 - Update lint dependencies
-- Update sandbox dir name in gitignore
 - Fix typos
+- Update sandbox dir name in gitignore
 - Formatting
 - Upgrade dependency pins
 
@@ -20,8 +31,8 @@ All notable changes to this project will be documented in this file.
 ### Bug Fixes
 
 - *Deps*:
-    - Pin test dependencies
     - Update all dependencies
+    - Pin test dependencies
 
 ### Documentation
 - *Readme*: Remove incorrect information
