@@ -2,6 +2,7 @@ from datetime import datetime
 from io import BytesIO
 from pathlib import Path
 
+import polars.testing as pl_test
 import pytest
 from lxml.etree import XMLSyntaxError
 
@@ -9,6 +10,18 @@ from pygef import read_bore, read_cpt
 from pygef.common import Location, VerticalDatumClass
 from pygef.cpt import CPTData
 from pygef.shim import _raise_if_missing_path, is_gef_file
+
+
+@pytest.mark.parametrize("separator", ["\t", "\t\t", " \t "])
+def test_gef_cpt_default_whitespace_delimiter(cpt_gef_3, separator) -> None:
+    content = Path(cpt_gef_3).read_text(encoding="cp1252")
+    header, data = content.split("#EOH =\n", maxsplit=1)
+    tab_delimited = "\n".join(separator.join(row.split()) for row in data.splitlines())
+
+    expected = read_cpt(content).data
+    actual = read_cpt(f"{header}#EOH =\n{tab_delimited}").data
+
+    pl_test.assert_frame_equal(actual, expected)
 
 
 def test_engine(cpt_gef_1) -> None:
