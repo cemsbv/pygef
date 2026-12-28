@@ -147,12 +147,16 @@ class _Gef:
             The DataFrame with measurement data
         """
 
-        # Remove all horizontal whitespace characters around the column separator
-        new_data = re.sub(
-            rf"[^\S\r\n]*{re.escape(col_separator)}[^\S\r\n]*",
-            col_separator,
-            data_s,
-        )
+        # When columns are whitespace-delimited, tabs are separators too.
+        # For explicit separators, only remove whitespace around the separator.
+        if col_separator == " ":
+            new_data = re.sub(r"[^\S\r\n]+", col_separator, data_s)
+        else:
+            new_data = re.sub(
+                rf"[^\S\r\n]*{re.escape(col_separator)}[^\S\r\n]*",
+                col_separator,
+                data_s,
+            )
 
         # Split string by record separator into lines
         # Remove all whitespaces and column separators at the beginning and end of lines
