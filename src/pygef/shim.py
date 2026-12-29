@@ -55,6 +55,11 @@ def _raise_if_missing_path(file: io.BytesIO | Path | str) -> None:
     raise FileNotFoundError(f"Could not find the file: {str(file)!r}")
 
 
+def _validate_engine(engine: str) -> None:
+    if engine not in ("auto", "gef", "xml"):
+        raise ValueError(f"Unknown engine {engine!r}. Expected 'auto', 'gef' or 'xml'.")
+
+
 def read_bore(
     file: io.BytesIO | Path | str,
     index: int = 0,
@@ -65,10 +70,12 @@ def read_bore(
 
     :param file: bore file
     :param index: only valid for xml files
-    :param engine: default is "auto". parsing engine.
-        Please note that auto engine checks if the files starts with `#GEFID`.
+    :param engine: "gef", "xml" or "auto" (default). "auto" checks whether
+        the file starts with ``#GEFID``.
+    :raises ValueError: if the engine is unknown or index > 0 for a GEF file
     :raises FileNotFoundError: if file is a path that does not exist
     """
+    _validate_engine(engine)
     _raise_if_missing_path(file)
     if engine == "gef" or is_gef_file(file) and engine == "auto":
         if index > 0:
@@ -94,14 +101,16 @@ def read_cpt(
 
     :param file: cpt file
     :param index: only valid for xml files
-    :param engine: default is "auto". parsing engine.
-        Please note that auto engine checks if the files starts with `#GEFID`.
+    :param engine: "gef", "xml" or "auto" (default). "auto" checks whether
+        the file starts with ``#GEFID``.
     :param replace_column_voids: default True. How to handle rows with void values.
         If true, replace void values with nulls or interpolate; else retain value.
     :param remove_pre_excavated_rows: default True. How to handle pre-excavated row values.
         If true, drop rows above pre-excavated depth; else retain.
+    :raises ValueError: if the engine is unknown or index > 0 for a GEF file
     :raises FileNotFoundError: if file is a path that does not exist
     """
+    _validate_engine(engine)
     _raise_if_missing_path(file)
     if engine == "gef" or is_gef_file(file) and engine == "auto":
         if index > 0:
