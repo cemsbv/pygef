@@ -23,6 +23,16 @@ def test_engine(cpt_gef_1) -> None:
     isinstance(gef, CPTData)
 
 
+@pytest.mark.parametrize(
+    "fixture, reader", [("cpt_xml", read_cpt), ("bore_xml_v2", read_bore)]
+)
+@pytest.mark.parametrize("missing", [False, True])
+def test_unknown_engine(fixture, reader, missing, request) -> None:
+    path = "does/not/exist.gef" if missing else request.getfixturevalue(fixture)
+    with pytest.raises(ValueError, match="engine.*'invalid'.*auto.*gef.*xml"):
+        reader(path, engine="invalid")
+
+
 @pytest.mark.parametrize("_type", ["string", "path", "byte"])
 def test_gef_to_cpt_data(_type, cpt_gef_1, cpt_gef_1_bytes, cpt_gef_1_string) -> None:
     _format = {
